@@ -1,7 +1,15 @@
 import express, { Request, Response } from "express";
-import { prisma } from "./database";
-import { Student, Class, Assignment, StudentAssignment } from "@prisma/client";
+import Database, { prisma } from "./database";
+import {
+  Student,
+  Class,
+  Assignment,
+  StudentAssignment,
+  PrismaClient,
+} from "@prisma/client";
 import { error } from "console";
+import { ClassService } from "./modules/classes/classService";
+import { ClassController } from "./modules/classes/classController";
 const cors = require("cors");
 const app = express();
 app.use(express.json());
@@ -17,6 +25,8 @@ const Errors = {
   StudentAlreadyEnrolled: "StudentAlreadyEnrolled",
   ClassAlreadyExists: "ClassAlreadyExists",
 };
+
+const database = new Database(prisma);
 
 function isMissingKeys(data: any, keysToCheckFor: string[]) {
   for (let key of keysToCheckFor) {
@@ -69,47 +79,47 @@ app.post("/students", async (req: Request, res: Response) => {
 });
 
 // POST class created
-app.post("/classes", async (req: Request, res: Response) => {
-  try {
-    if (isMissingKeys(req.body, ["name"])) {
-      return res.status(400).json({
-        error: Errors.ValidationError,
-        data: undefined,
-        success: false,
-      });
-    }
+// app.post("/classes", async (req: Request, res: Response) => {
+//   try {
+//     if (isMissingKeys(req.body, ["name"])) {
+//       return res.status(400).json({
+//         error: Errors.ValidationError,
+//         data: undefined,
+//         success: false,
+//       });
+//     }
 
-    const { name } = req.body;
+//     const { name } = req.body;
 
-    const duplicatedClassRoom = await prisma.class.findFirst({
-      where: {
-        name,
-      },
-    });
+//     const duplicatedClassRoom = await prisma.class.findFirst({
+//       where: {
+//         name,
+//       },
+//     });
 
-    if (duplicatedClassRoom) {
-      return res.status(409).json({
-        error: Errors.ClassAlreadyExists,
-        data: duplicatedClassRoom,
-        success: false,
-      });
-    }
+//     if (duplicatedClassRoom) {
+//       return res.status(409).json({
+//         error: Errors.ClassAlreadyExists,
+//         data: duplicatedClassRoom,
+//         success: false,
+//       });
+//     }
 
-    const cls = await prisma.class.create({
-      data: {
-        name,
-      },
-    });
+//     const cls = await prisma.class.create({
+//       data: {
+//         name,
+//       },
+//     });
 
-    res
-      .status(201)
-      .json({ error: undefined, data: parseForResponse(cls), success: true });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
-  }
-});
+//     res
+//       .status(201)
+//       .json({ error: undefined, data: parseForResponse(cls), success: true });
+//   } catch (error) {
+//     res
+//       .status(500)
+//       .json({ error: Errors.ServerError, data: undefined, success: false });
+//   }
+// });
 
 // POST student assigned to class
 app.post("/class-enrollments", async (req: Request, res: Response) => {
@@ -643,5 +653,12 @@ app.get("/student/:id/grades", async (req: Request, res: Response) => {
       .json({ error: Errors.ServerError, data: undefined, success: false });
   }
 });
+
+// composition root - bootstrap.ts
+const classService = new ClassService(database);
+const classController = new ClassController(classService);
+
+// setupRouters conversion
+app.post("/classes", classController.getRouter());
 
 export { app };
