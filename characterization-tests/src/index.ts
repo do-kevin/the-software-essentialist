@@ -1,16 +1,10 @@
 import express, { Request, Response } from "express";
 import Database, { prisma } from "./database";
-import {
-  Student,
-  Class,
-  Assignment,
-  StudentAssignment,
-  PrismaClient,
-} from "@prisma/client";
-import { error } from "console";
 import { ClassService } from "./modules/classes/classService";
 import { ClassController } from "./modules/classes/classController";
 import { ErrorExceptionHandler } from "./shared/errorExceptionHandler";
+import { isMissingKeys, parseForResponse } from "./shared/utils";
+
 const cors = require("cors");
 const app = express();
 app.use(express.json());
@@ -28,17 +22,6 @@ const Errors = {
 };
 
 const database = new Database(prisma);
-
-function isMissingKeys(data: any, keysToCheckFor: string[]) {
-  for (let key of keysToCheckFor) {
-    if (data[key] === undefined) return true;
-  }
-  return false;
-}
-
-function parseForResponse(data: unknown) {
-  return JSON.parse(JSON.stringify(data));
-}
 
 function isUUID(id: string) {
   return /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
@@ -78,49 +61,6 @@ app.post("/students", async (req: Request, res: Response) => {
       .json({ error: Errors.ServerError, data: undefined, success: false });
   }
 });
-
-// POST class created
-// app.post("/classes", async (req: Request, res: Response) => {
-//   try {
-//     if (isMissingKeys(req.body, ["name"])) {
-//       return res.status(400).json({
-//         error: Errors.ValidationError,
-//         data: undefined,
-//         success: false,
-//       });
-//     }
-
-//     const { name } = req.body;
-
-//     const duplicatedClassRoom = await prisma.class.findFirst({
-//       where: {
-//         name,
-//       },
-//     });
-
-//     if (duplicatedClassRoom) {
-//       return res.status(409).json({
-//         error: Errors.ClassAlreadyExists,
-//         data: duplicatedClassRoom,
-//         success: false,
-//       });
-//     }
-
-//     const cls = await prisma.class.create({
-//       data: {
-//         name,
-//       },
-//     });
-
-//     res
-//       .status(201)
-//       .json({ error: undefined, data: parseForResponse(cls), success: true });
-//   } catch (error) {
-//     res
-//       .status(500)
-//       .json({ error: Errors.ServerError, data: undefined, success: false });
-//   }
-// });
 
 // POST student assigned to class
 app.post("/class-enrollments", async (req: Request, res: Response) => {
