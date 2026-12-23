@@ -6,6 +6,8 @@ import { ErrorExceptionHandler } from "./shared/errorExceptionHandler";
 import { isMissingKeys, parseForResponse } from "./shared/utils";
 import { StudentService } from "./modules/students/studentService";
 import { StudentController } from "./modules/students/studentController";
+import { AssignmentService } from "./modules/assignments/assignmentService";
+import { AssignmentController } from "./modules/assignments/assignmentController";
 
 const cors = require("cors");
 const app = express();
@@ -100,38 +102,6 @@ app.post("/class-enrollments", async (req: Request, res: Response) => {
     res.status(201).json({
       error: undefined,
       data: parseForResponse(classEnrollment),
-      success: true,
-    });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
-  }
-});
-
-// POST assignment created
-app.post("/assignments", async (req: Request, res: Response) => {
-  try {
-    if (isMissingKeys(req.body, ["classId", "title"])) {
-      return res.status(400).json({
-        error: Errors.ValidationError,
-        data: undefined,
-        success: false,
-      });
-    }
-
-    const { classId, title } = req.body;
-
-    const assignment = await prisma.assignment.create({
-      data: {
-        classId,
-        title,
-      },
-    });
-
-    res.status(201).json({
-      error: undefined,
-      data: parseForResponse(assignment),
       success: true,
     });
   } catch (error) {
@@ -581,8 +551,15 @@ const studentController = new StudentController(
   errorExceptionHandler.handle
 );
 
+const assignmentService = new AssignmentService(database);
+const assignmentController = new AssignmentController(
+  assignmentService,
+  errorExceptionHandler.handle
+);
+
 // setupRouters conversion
 app.post("/classes", classController.getRouter());
 app.post("/students", studentController.getRouter());
+app.post("/assignments", assignmentController.getRouter());
 
 export { app };

@@ -11,13 +11,19 @@ interface StudentPersistance {
   save(name: string): any;
 }
 
+interface AssignmentPersistance {
+  save(classId: string, title: string): any;
+}
+
 export class Database {
   public classes: ClassPersistance;
   public students: StudentPersistance;
+  public assignments: AssignmentPersistance;
 
   constructor(private prisma: PrismaClient) {
     this.classes = this.buildClassPersistance();
     this.students = this.buildStudentPersistence();
+    this.assignments = this.buildAssignmentPersistance();
   }
 
   private buildClassPersistance = (): ClassPersistance => {
@@ -57,6 +63,23 @@ export class Database {
     });
 
     return student;
+  };
+
+  private buildAssignmentPersistance = (): AssignmentPersistance => {
+    return {
+      save: this.saveAssignment,
+    };
+  };
+
+  private saveAssignment = async (classId: string, title: string) => {
+    const assignment = await this.prisma.assignment.create({
+      data: {
+        classId,
+        title,
+      },
+    });
+
+    return assignment;
   };
 }
 
