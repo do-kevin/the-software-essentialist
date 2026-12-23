@@ -4,6 +4,7 @@ const prisma = new PrismaClient();
 
 interface ClassPersistance {
   save(name: string): any;
+  getByName(name: string): any;
 }
 
 export class Database {
@@ -16,6 +17,7 @@ export class Database {
   private buildClassPersistance = (): ClassPersistance => {
     return {
       save: this.saveClass,
+      getByName: this.getFirstClass,
     };
   };
 
@@ -25,6 +27,16 @@ export class Database {
     });
 
     return cls;
+  };
+
+  private getFirstClass = async (name: string) => {
+    const data = await this.prisma.class.findFirst({
+      where: {
+        name,
+      },
+    });
+
+    return data;
   };
 }
 

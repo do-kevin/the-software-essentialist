@@ -30,6 +30,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
     });
 
     Then(`the class room should be created successfully.`, () => {
+      console.log("body: ", response.body.data, requestBody.name);
       expect(response.status).toBe(201);
       expect(response.body.data.name).toBe(requestBody.name);
     });

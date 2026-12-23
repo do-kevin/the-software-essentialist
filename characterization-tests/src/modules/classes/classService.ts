@@ -1,5 +1,5 @@
 import type Database from "../../database";
-import type { CreateClassDTO } from "./classDTO";
+import type { CreateClassDTO, FindClassByNameDTO } from "./classDTO";
 
 export class ClassService {
   constructor(private db: Database) {}
@@ -8,6 +8,14 @@ export class ClassService {
     const { name } = dto;
 
     const cls = await this.db.classes.save(name);
+
+    return cls;
+  }
+
+  async findFirstCLass(dto: FindClassByNameDTO) {
+    const { name } = dto;
+
+    const cls = await this.db.classes.getByName(name);
 
     return cls;
   }

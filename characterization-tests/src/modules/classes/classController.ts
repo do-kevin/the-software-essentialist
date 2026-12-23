@@ -1,7 +1,11 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { ClassService } from "./classService";
-import { CreateClassDTO } from "./classDTO";
+import { CreateClassDTO, FindClassByNameDTO } from "./classDTO";
 import { parseForResponse } from "../../shared/utils";
+
+const Errors = {
+  ClassAlreadyExists: "ClassAlreadyExists",
+};
 
 export class ClassController {
   private router: Router;
@@ -27,6 +31,17 @@ export class ClassController {
     try {
       console.log("HIT");
       const dto = CreateClassDTO.fromRequest(req.body);
+
+      const duplicatedClassRoom = await this.classService.findFirstCLass(dto);
+
+      if (duplicatedClassRoom) {
+        console.log("duplicate detected");
+        return res.status(409).json({
+          error: Errors.ClassAlreadyExists,
+          data: duplicatedClassRoom,
+          success: false,
+        });
+      }
 
       const data = await this.classService.createClass(dto);
 
