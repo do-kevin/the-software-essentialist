@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from "express";
 import { ClassService } from "./classService";
 import { CreateClassDTO, FindClassByNameDTO } from "./classDTO";
 import { parseForResponse } from "../../shared/utils";
+import { ErrorHandler } from "../../shared/errorExceptionHandler";
 
 const Errors = {
   ClassAlreadyExists: "ClassAlreadyExists",
@@ -10,9 +11,13 @@ const Errors = {
 export class ClassController {
   private router: Router;
 
-  constructor(private classService: ClassService) {
+  constructor(
+    private classService: ClassService,
+    private errorHandler: ErrorHandler
+  ) {
     this.router = Router();
     this.setupRoutes();
+    this.setupErrorHandler();
   }
 
   getRouter() {
@@ -23,19 +28,21 @@ export class ClassController {
     this.router.post("/classes", this.createClass);
   }
 
+  private setupErrorHandler() {
+    this.router.use(this.errorHandler);
+  }
+
   private createClass = async (
     req: Request,
     res: Response,
     next: NextFunction
   ) => {
     try {
-      console.log("HIT");
       const dto = CreateClassDTO.fromRequest(req.body);
 
       const duplicatedClassRoom = await this.classService.findFirstCLass(dto);
 
       if (duplicatedClassRoom) {
-        console.log("duplicate detected");
         return res.status(409).json({
           error: Errors.ClassAlreadyExists,
           data: duplicatedClassRoom,

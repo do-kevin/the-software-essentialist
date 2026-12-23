@@ -10,6 +10,7 @@ import {
 import { error } from "console";
 import { ClassService } from "./modules/classes/classService";
 import { ClassController } from "./modules/classes/classController";
+import { ErrorExceptionHandler } from "./shared/errorExceptionHandler";
 const cors = require("cors");
 const app = express();
 app.use(express.json());
@@ -655,8 +656,13 @@ app.get("/student/:id/grades", async (req: Request, res: Response) => {
 });
 
 // composition root - bootstrap.ts
+const errorExceptionHandler = new ErrorExceptionHandler();
+
 const classService = new ClassService(database);
-const classController = new ClassController(classService);
+const classController = new ClassController(
+  classService,
+  errorExceptionHandler.handle
+);
 
 // setupRouters conversion
 app.post("/classes", classController.getRouter());
