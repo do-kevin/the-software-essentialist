@@ -4,6 +4,8 @@ import { ClassService } from "./modules/classes/classService";
 import { ClassController } from "./modules/classes/classController";
 import { ErrorExceptionHandler } from "./shared/errorExceptionHandler";
 import { isMissingKeys, parseForResponse } from "./shared/utils";
+import { StudentService } from "./modules/students/studentService";
+import { StudentController } from "./modules/students/studentController";
 
 const cors = require("cors");
 const app = express();
@@ -30,37 +32,6 @@ function isUUID(id: string) {
 }
 
 // API Endpoints
-
-// POST student created
-app.post("/students", async (req: Request, res: Response) => {
-  try {
-    if (isMissingKeys(req.body, ["name"])) {
-      return res.status(400).json({
-        error: Errors.ValidationError,
-        data: undefined,
-        success: false,
-      });
-    }
-
-    const { name } = req.body;
-
-    const student = await prisma.student.create({
-      data: {
-        name,
-      },
-    });
-
-    res.status(201).json({
-      error: undefined,
-      data: parseForResponse(student),
-      success: true,
-    });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
-  }
-});
 
 // POST student assigned to class
 app.post("/class-enrollments", async (req: Request, res: Response) => {
@@ -604,7 +575,14 @@ const classController = new ClassController(
   errorExceptionHandler.handle
 );
 
+const studentService = new StudentService(database);
+const studentController = new StudentController(
+  studentService,
+  errorExceptionHandler.handle
+);
+
 // setupRouters conversion
 app.post("/classes", classController.getRouter());
+app.post("/students", studentController.getRouter());
 
 export { app };

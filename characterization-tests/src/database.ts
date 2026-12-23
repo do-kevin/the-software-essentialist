@@ -7,11 +7,17 @@ interface ClassPersistance {
   getByName(name: string): any;
 }
 
+interface StudentPersistance {
+  save(name: string): any;
+}
+
 export class Database {
   public classes: ClassPersistance;
+  public students: StudentPersistance;
 
   constructor(private prisma: PrismaClient) {
     this.classes = this.buildClassPersistance();
+    this.students = this.buildStudentPersistence();
   }
 
   private buildClassPersistance = (): ClassPersistance => {
@@ -37,6 +43,20 @@ export class Database {
     });
 
     return data;
+  };
+
+  private buildStudentPersistence = (): StudentPersistance => {
+    return {
+      save: this.saveStudent,
+    };
+  };
+
+  private saveStudent = async (name: string) => {
+    const student = await this.prisma.student.create({
+      data: { name },
+    });
+
+    return student;
   };
 }
 

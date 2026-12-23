@@ -1,8 +1,13 @@
-import { Router, Request, Response, NextFunction } from "express";
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 import { ClassService } from "./classService";
-import { CreateClassDTO, FindClassByNameDTO } from "./classDTO";
+import { CreateClassDTO } from "./classDTOS";
 import { parseForResponse } from "../../shared/utils";
-import { ErrorHandler } from "../../shared/errorExceptionHandler";
+import type { ErrorHandler } from "../../shared/errorExceptionHandler";
 
 const Errors = {
   ClassAlreadyExists: "ClassAlreadyExists",

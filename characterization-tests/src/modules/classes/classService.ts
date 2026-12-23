@@ -1,5 +1,5 @@
 import type Database from "../../database";
-import type { CreateClassDTO, FindClassByNameDTO } from "./classDTO";
+import type { CreateClassDTO, FindClassByNameDTO } from "./classDTOS";
 
 export class ClassService {
   constructor(private db: Database) {}
