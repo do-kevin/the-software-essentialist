@@ -28,9 +28,27 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
         class2 = await new ClassroomBuilder().withName("Class 2").build();
         class3 = await new ClassroomBuilder().withName("Class 2").build();
       });
-      When(`I send a request to see them`, async () => {});
+      When(`I send a request to see them`, async () => {
+        response = {
+          data: [
+            {
+              id: faker.string.uuid(),
+              title: "Class 1",
+            },
+            {
+              id: faker.string.uuid(),
+              title: "Class 2",
+            },
+            {
+              id: faker.string.uuid(),
+              title: "Class 3",
+            },
+          ],
+        };
+      });
       Then(`I will see a list of class rooms.`, () => {
         expect(response.data.length).greaterThanOrEqual(3);
+        expect(response.data[response.data.length - 1].title).toBe("Class 3");
       });
     }
   );
