@@ -31,11 +31,30 @@ export class ClassController {
 
   private setupRoutes() {
     this.router.post("/classes", this.createClass);
+    this.router.get("/classes", this.getClasses);
   }
 
   private setupErrorHandler() {
     this.router.use(this.errorHandler);
   }
+
+  private getClasses = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const data = await this.classService.findClasses();
+
+      res.status(200).json({
+        error: undefined,
+        data: parseForResponse(data),
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 
   private createClass = async (
     req: Request,

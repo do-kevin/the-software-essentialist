@@ -4,6 +4,12 @@ import type { CreateClassDTO, FindClassByNameDTO } from "./classDTOS";
 export class ClassService {
   constructor(private db: Database) {}
 
+  async findClasses() {
+    const classes = await this.db.classes.get();
+
+    return classes;
+  }
+
   async createClass(dto: CreateClassDTO) {
     const { name } = dto;
 

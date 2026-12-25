@@ -558,6 +558,7 @@ const assignmentController = new AssignmentController(
 );
 
 // setupRouters conversion
+app.get("/classes", classController.getRouter());
 app.post("/classes", classController.getRouter());
 app.post("/students", studentController.getRouter());
 app.post("/assignments", assignmentController.getRouter());
