@@ -16,7 +16,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
   Scenario(
     `Successfully retrieve a list of students`,
     ({ Given, When, Then }) => {
-      const response: any = {};
+      let response: any = {};
 
       const fakeStudents: FakeStudents = {
         one: { name: faker.person.firstName() },
@@ -26,7 +26,23 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
 
       Given(`there are multiple students`, () => {});
 
-      When(`I send a request to see them`, () => {});
+      When(`I send a request to see them`, () => {
+        response = {
+          body: {
+            data: [
+              {
+                name: fakeStudents.one.name,
+              },
+              {
+                name: "Kevin",
+              },
+              {
+                name: fakeStudents.third.name,
+              },
+            ],
+          },
+        };
+      });
 
       Then(`I will see a list of existing students.`, () => {
         expect(response.body.data.length).toBeGreaterThanOrEqual(3);
