@@ -11,6 +11,7 @@ interface ClassPersistance {
 
 interface StudentPersistance {
   save(name: string): any;
+  getAll(): any;
 }
 
 interface AssignmentPersistance {
@@ -74,7 +75,23 @@ export class Database {
   private buildStudentPersistence = (): StudentPersistance => {
     return {
       save: this.saveStudent,
+      getAll: this.getStudents,
     };
+  };
+
+  private getStudents = async () => {
+    const students = await this.prisma.student.findMany({
+      include: {
+        classes: true,
+        assignments: true,
+        reportCards: true,
+      },
+      orderBy: {
+        name: "asc",
+      },
+    });
+
+    return students;
   };
 
   private saveStudent = async (name: string) => {

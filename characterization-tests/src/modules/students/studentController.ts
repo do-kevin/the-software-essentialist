@@ -26,12 +26,31 @@ export class StudentController {
   }
 
   private setupRoutes() {
+    this.router.get("/students", this.getStudents);
     this.router.post("/students", this.createStudent);
   }
 
   private setupErrorHandler() {
     this.router.use(this.errorHandler);
   }
+
+  private getStudents = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const students = await this.studentService.findStudents();
+
+      res.status(200).json({
+        error: undefined,
+        data: parseForResponse(students),
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 
   private createStudent = async (
     req: Request,
