@@ -61,34 +61,14 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
         new ClassroomBuilder().withName("Class 6").build(),
       ]);
     });
-    When(`I send a request to view a specific class room`, async () => {
-      // response = await request(app).get("/classes");
 
-      response = {
-        body: {
-          data: [
-            {
-              id: faker.string.uuid(),
-              name: "Class 4",
-            },
-            classroom,
-            {
-              id: faker.string.uuid(),
-              name: "Class 6",
-            },
-          ],
-        },
-      };
+    When(`I send a request to view a specific class room`, async () => {
+      response = await request(app).get(`/classes/${classroom.id}`);
     });
 
     Then(`I will see that class room's information.`, () => {
-      console.log("res: ", response);
-
-      expect(response.body.data.length).greaterThanOrEqual(3);
-
-      expect(response.body.data).toContainEqual(
-        expect.objectContaining({ name: classroom.name })
-      );
+      expect(response.body.data.name).toBe(classroom.name);
+      expect(response.body.data.id).toBe(classroom.id);
     });
   });
 });

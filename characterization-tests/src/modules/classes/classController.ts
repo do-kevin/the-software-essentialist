@@ -5,7 +5,7 @@ import {
   type NextFunction,
 } from "express";
 import { ClassService } from "./classService";
-import { CreateClassDTO } from "./classDTOS";
+import { CreateClassDTO, FindClassByIdDTO } from "./classDTOS";
 import { parseForResponse } from "../../shared/utils";
 import type { ErrorHandler } from "../../shared/errorExceptionHandler";
 
@@ -30,8 +30,9 @@ export class ClassController {
   }
 
   private setupRoutes() {
-    this.router.post("/classes", this.createClass);
     this.router.get("/classes", this.getClasses);
+    this.router.get("/classes/:id", this.getClass);
+    this.router.post("/classes", this.createClass);
   }
 
   private setupErrorHandler() {
@@ -45,6 +46,26 @@ export class ClassController {
   ) => {
     try {
       const data = await this.classService.findClasses();
+
+      res.status(200).json({
+        error: undefined,
+        data: parseForResponse(data),
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  private getClass = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const dto = FindClassByIdDTO.fromRequest(req.params);
+
+      const data = await this.classService.findClass(dto);
 
       res.status(200).json({
         error: undefined,

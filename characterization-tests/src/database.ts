@@ -5,7 +5,8 @@ const prisma = new PrismaClient();
 interface ClassPersistance {
   save(name: string): any;
   getByName(name: string): any;
-  get: any;
+  getAll(): any;
+  get(id: string): any;
 }
 
 interface StudentPersistance {
@@ -31,12 +32,23 @@ export class Database {
     return {
       save: this.saveClass,
       getByName: this.getFirstClass,
-      get: this.getClasses,
+      getAll: this.getClasses,
+      get: this.getClass,
     };
   };
 
-  private getClasses = async () => {
+  private getClasses = async (id?: string | undefined) => {
     const data = await this.prisma.class.findMany();
+
+    return data;
+  };
+
+  private getClass = async (id: string) => {
+    let data = await this.prisma.class.findUnique({
+      where: {
+        id,
+      },
+    });
 
     return data;
   };
