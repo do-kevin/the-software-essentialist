@@ -5,6 +5,7 @@ import { Class } from "@prisma/client";
 import request from "supertest";
 import { app } from "../../src";
 import { expect } from "vitest";
+import { faker } from "@faker-js/faker";
 
 const feature = await loadFeature("tests/features/retrieve-classrooms.feature");
 
@@ -41,4 +42,37 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
       });
     }
   );
+
+  Scenario(`Successfully retrieve a class room`, ({ Given, When, Then }) => {
+    let response: any = {};
+    let classes: Class[] = [];
+    let classroom: Class;
+
+    Given(`there are multiple classrooms created`, async () => {
+      async function createTargetClass(name) {
+        classroom = await new ClassroomBuilder().withName(name).build();
+
+        return classroom;
+      }
+
+      classes = await Promise.all([
+        new ClassroomBuilder().withName("Class 4").build(),
+        createTargetClass(classroom.name),
+        new ClassroomBuilder().withName("Class 6").build(),
+      ]);
+    });
+    When(`I send a request to view a specific class room`, async () => {
+      // response = await request(app).get("/classes");
+    });
+    Then(`I will see that class room's information.`, () => {
+      expect(response.body.data.length).greaterThanOrEqual(3);
+
+      expect(response.body.data).toContainEqual(
+        expect.objectContaining({ name: classroom.name })
+      );
+      expect(response.body.data).toContainEqual(
+        expect.objectContaining({ id: classes[0].id })
+      );
+    });
+  });
 });
