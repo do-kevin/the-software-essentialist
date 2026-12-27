@@ -17,6 +17,8 @@ export class ClassService {
   async findClass(dto: FindClassByIdDTO) {
     const { id } = dto;
 
+    console.log("classId: ", id);
+
     const cls = await this.db.classes.get(id);
     return cls;
   }

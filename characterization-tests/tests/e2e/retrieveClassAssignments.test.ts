@@ -43,16 +43,14 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
       });
 
       When(`I send a request to see the assignments`, async () => {
-        console.log("assignment: ", assignment);
-
-        response = {
-          body: {
-            data: [{}, {}, assignment],
-          },
-        };
+        console.log(classroom.id);
+        response = await request(app).get(
+          `/classes/${classroom.id}/assignments`
+        );
       });
 
       Then(`I will see a list of assignments made for the class.`, async () => {
+        console.log("res: ", response.body);
         expect(response.body.data.length).toEqual(3);
         expect(response.body.data).toContainEqual(
           expect.objectContaining({

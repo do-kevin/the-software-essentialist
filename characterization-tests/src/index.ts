@@ -300,11 +300,15 @@ app.post("/student-assignments/grade", async (req: Request, res: Response) => {
 // GET all assignments for class
 app.get("/classes/:id/assignments", async (req: Request, res: Response) => {
   try {
-    const dto = GetAssignmentsDTO.fromRequest(req.params);
+    const dto = GetAssignmentsDTO.fromRequest({
+      classId: req.params.id,
+    });
 
     const dto2 = FindClassByIdDTO.fromRequest(req.params);
 
     const cls = await classService.findClass(dto2);
+
+    console.log("cls: ", cls);
 
     if (!cls) {
       return res.status(404).json({
@@ -315,6 +319,8 @@ app.get("/classes/:id/assignments", async (req: Request, res: Response) => {
     }
 
     const assignments = await assignmentService.getAssignments(dto);
+
+    console.log("assignments: ", assignments);
 
     res.status(200).json({
       error: undefined,
