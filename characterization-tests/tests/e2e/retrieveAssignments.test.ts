@@ -6,7 +6,6 @@ import request from "supertest";
 import { app } from "../../src";
 import { expect } from "vitest";
 import { faker } from "@faker-js/faker";
-import { title } from "process";
 import { AssignmentBuilder } from "../fixtures/builders/assignmentBuilder";
 
 const feature = await loadFeature(
@@ -69,11 +68,25 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
   );
 
   Scenario(`Successfully find an assignment`, ({ Given, When, Then }) => {
-    Given(`there are multiple students`, () => {});
-    When(`I send a request to view a specific assignment`, () => {});
+    let response: any = {};
+    const targetAssignment = {
+      id: faker.string.uuid(),
+      name: "Calculus II: Lesson 2",
+    };
+    let classroom: Class;
+    let requestBody: Partial<Pick<Assignment, "classId">>;
+
+    Given(`there are multiple students`, async () => {});
+
+    When(`I send a request to view a specific assignment`, async () => {});
     Then(
       `I will see that assignment along with information about associated class and student tasks.`,
-      () => {}
+      async () => {
+        expect(response.body.data.id).toBe(targetAssignment.id);
+        expect(response.body.data.title).toBe(targetAssignment.name);
+        expect(response.body.data.class.id).toBe(classroom.id);
+        expect(response.body.data.class.name).toBe(classroom.name);
+      }
     );
   });
 });
