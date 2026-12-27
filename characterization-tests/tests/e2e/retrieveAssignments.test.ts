@@ -24,9 +24,14 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
       let response: any = {};
       const targetAssignmentName = "Calculus I: Lesson 1";
       let classroom: Class;
+      let requestBody: Partial<Pick<Assignment, "classId">>;
 
       Given(`there are multiple assignments`, async () => {
         classroom = await new ClassroomBuilder().withName("Math").build();
+
+        requestBody = {
+          classId: classroom.id,
+        };
 
         await Promise.all([
           new AssignmentBuilder()
@@ -45,11 +50,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
       });
 
       When(`I send a request to see them`, async () => {
-        response = await request(app).get("/assignments");
-
-        response.body.data.forEach((asg) => {
-          console.log(asg);
-        });
+        response = await request(app).get("/assignments").send(requestBody);
       });
 
       Then(`I will see a list of assignments.`, () => {
