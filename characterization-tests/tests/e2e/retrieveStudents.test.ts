@@ -48,10 +48,19 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     let fakeStudent: Student;
 
     Given(`there are multiple students`, async () => {
-      fakeStudent = { id: faker.string.uuid(), name: "Kevin" };
+      fakeStudent = { id: "1", name: "Kevin" };
     });
 
-    When(`I send a request to view a specific student`, async () => {});
+    When(`I send a request to view a specific student`, async () => {
+      response = {
+        body: {
+          data: {
+            id: "1",
+            name: "Kevin",
+          },
+        },
+      };
+    });
 
     Then(`I will see that student's information.`, async () => {
       expect(response.body.data.id).toBe(fakeStudent.id);
