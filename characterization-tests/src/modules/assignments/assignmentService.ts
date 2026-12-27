@@ -1,5 +1,9 @@
 import type Database from "../../database";
-import type { CreateAssignmentDTO, GetAssignmentsDTO } from "./assignmentDTOS";
+import type {
+  CreateAssignmentDTO,
+  GetAssignmentDTO,
+  GetAssignmentsDTO,
+} from "./assignmentDTOS";
 
 export class AssignmentService {
   constructor(private db: Database) {}
@@ -7,6 +11,12 @@ export class AssignmentService {
   async getAssignments(dto: GetAssignmentsDTO) {
     const { classId } = dto;
     const data = await this.db.assignments.getAll(classId);
+    return data;
+  }
+
+  async getAssignment(dto: GetAssignmentDTO) {
+    const { id } = dto;
+    const data = await this.db.assignments.get(id);
     return data;
   }
 

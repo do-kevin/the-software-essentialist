@@ -26,6 +26,28 @@ export class GetAssignmentsDTO {
   }
 }
 
+export class GetAssignmentDTO {
+  constructor(public id: string) {}
+
+  static fromRequest(body: unknown) {
+    const requiredKeys = ["id"];
+    const isRequestInvalid =
+      !body || typeof body !== "object" || isMissingKeys(body, requiredKeys);
+
+    if (isRequestInvalid) {
+      throw new InvalidRequestBodyException(requiredKeys);
+    }
+
+    const { id } = body as { id: string };
+
+    if (!isUUID(id)) {
+      throw new IdIsNotValidException(id);
+    }
+
+    return new GetAssignmentDTO(id);
+  }
+}
+
 export class CreateAssignmentDTO {
   constructor(public classId: string, public title: string) {}
 

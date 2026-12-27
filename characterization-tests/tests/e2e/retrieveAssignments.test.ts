@@ -69,21 +69,26 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
 
   Scenario(`Successfully find an assignment`, ({ Given, When, Then }) => {
     let response: any = {};
-    const targetAssignment = {
-      id: faker.string.uuid(),
-      name: "Calculus II: Lesson 2",
-    };
+    let targetAssignment: Assignment;
     let classroom: Class;
     let requestBody: Partial<Pick<Assignment, "classId">>;
 
-    Given(`there are multiple students`, async () => {});
+    Given(`there are multiple students`, async () => {
+      classroom = await new ClassroomBuilder().withName("Math").build();
+      targetAssignment = await new AssignmentBuilder()
+        .withClassId(classroom.id)
+        .withTitle("Calculus II: Lesson 2")
+        .build();
+    });
 
-    When(`I send a request to view a specific assignment`, async () => {});
+    When(`I send a request to view a specific assignment`, async () => {
+      response = await request(app).get(`/assignments/${targetAssignment.id}`);
+    });
     Then(
       `I will see that assignment along with information about associated class and student tasks.`,
       async () => {
         expect(response.body.data.id).toBe(targetAssignment.id);
-        expect(response.body.data.title).toBe(targetAssignment.name);
+        expect(response.body.data.title).toBe("Calculus II: Lesson 2");
         expect(response.body.data.class.id).toBe(classroom.id);
         expect(response.body.data.class.name).toBe(classroom.name);
       }

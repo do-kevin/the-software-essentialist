@@ -297,49 +297,6 @@ app.post("/student-assignments/grade", async (req: Request, res: Response) => {
   }
 });
 
-// GET assignment by id
-app.get("/assignments/:id", async (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
-    if (!isUUID(id)) {
-      return res.status(400).json({
-        error: ErrorExceptionType.ValidationError,
-        data: undefined,
-        success: false,
-      });
-    }
-    const assignment = await prisma.assignment.findUnique({
-      include: {
-        class: true,
-        studentTasks: true,
-      },
-      where: {
-        id,
-      },
-    });
-
-    if (!assignment) {
-      return res.status(404).json({
-        error: ErrorExceptionType.AssignmentNotFound,
-        data: undefined,
-        success: false,
-      });
-    }
-
-    res.status(200).json({
-      error: undefined,
-      data: parseForResponse(assignment),
-      success: true,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: ErrorExceptionType.ServerError,
-      data: undefined,
-      success: false,
-    });
-  }
-});
-
 // GET all assignments for class
 app.get("/classes/:id/assignments", async (req: Request, res: Response) => {
   try {
@@ -488,6 +445,7 @@ app.get("/students/:id", studentController.getRouter());
 app.post("/students", studentController.getRouter());
 
 app.get("/assignments", assignmentController.getRouter());
+app.get("/assignments/:id", assignmentController.getRouter());
 app.post("/assignments", assignmentController.getRouter());
 
 export { app };
