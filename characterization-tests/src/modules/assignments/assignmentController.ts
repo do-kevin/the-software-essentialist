@@ -7,7 +7,7 @@ import {
 import { parseForResponse } from "../../shared/utils";
 import type { ErrorHandler } from "../../shared/errorExceptionHandler";
 import { AssignmentService } from "./assignmentService";
-import { CreateAssignmentDTO } from "./assignmentDTOS";
+import { CreateAssignmentDTO, GetAssignmentsDTO } from "./assignmentDTOS";
 
 export class AssignmentController {
   private router: Router;
@@ -40,7 +40,9 @@ export class AssignmentController {
     next: NextFunction
   ) => {
     try {
-      const data = await this.assignmentService.getAssignments();
+      const dto = GetAssignmentsDTO.fromRequest(req.body);
+
+      const data = await this.assignmentService.getAssignments(dto);
 
       res.status(200).json({
         error: undefined,

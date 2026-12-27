@@ -1,5 +1,30 @@
-import { InvalidRequestBodyException } from "../../shared/exceptions";
-import { isMissingKeys } from "../../shared/utils";
+import {
+  IdIsNotValidException,
+  InvalidRequestBodyException,
+} from "../../shared/exceptions";
+import { isMissingKeys, isUUID } from "../../shared/utils";
+
+export class GetAssignmentsDTO {
+  constructor(public classId: string) {}
+
+  static fromRequest(body: unknown) {
+    const requiredKeys = ["classId"];
+    const isRequestInvalid =
+      !body || typeof body !== "object" || isMissingKeys(body, requiredKeys);
+
+    if (isRequestInvalid) {
+      throw new InvalidRequestBodyException(requiredKeys);
+    }
+
+    const { classId } = body as { classId: string };
+
+    if (!isUUID(classId)) {
+      throw new IdIsNotValidException(classId);
+    }
+
+    return new GetAssignmentsDTO(classId);
+  }
+}
 
 export class CreateAssignmentDTO {
   constructor(public classId: string, public title: string) {}
@@ -14,6 +39,10 @@ export class CreateAssignmentDTO {
     }
 
     const { classId, title } = body as { classId: string; title: string };
+
+    if (!isUUID(classId)) {
+      throw new IdIsNotValidException(classId);
+    }
 
     return new CreateAssignmentDTO(classId, title);
   }

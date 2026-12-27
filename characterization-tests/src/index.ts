@@ -9,6 +9,8 @@ import { StudentController } from "./modules/students/studentController";
 import { AssignmentService } from "./modules/assignments/assignmentService";
 import { AssignmentController } from "./modules/assignments/assignmentController";
 import { ErrorExceptionType } from "../src/shared/constants";
+import { GetAssignmentsDTO } from "./modules/assignments/assignmentDTOS";
+import { FindClassByIdDTO } from "./modules/classes/classDTOS";
 
 const cors = require("cors");
 const app = express();
@@ -16,6 +18,27 @@ app.use(express.json());
 app.use(cors());
 
 const database = new Database(prisma);
+
+// composition root - bootstrap.ts
+const errorExceptionHandler = new ErrorExceptionHandler();
+
+const classService = new ClassService(database);
+const classController = new ClassController(
+  classService,
+  errorExceptionHandler.handle
+);
+
+const studentService = new StudentService(database);
+const studentController = new StudentController(
+  studentService,
+  errorExceptionHandler.handle
+);
+
+const assignmentService = new AssignmentService(database);
+const assignmentController = new AssignmentController(
+  assignmentService,
+  errorExceptionHandler.handle
+);
 
 // API Endpoints
 
@@ -320,21 +343,11 @@ app.get("/assignments/:id", async (req: Request, res: Response) => {
 // GET all assignments for class
 app.get("/classes/:id/assignments", async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    if (!isUUID(id)) {
-      return res.status(400).json({
-        error: ErrorExceptionType.ValidationError,
-        data: undefined,
-        success: false,
-      });
-    }
+    const dto = GetAssignmentsDTO.fromRequest(req.params);
 
-    // check if class exists
-    const cls = await prisma.class.findUnique({
-      where: {
-        id,
-      },
-    });
+    const dto2 = FindClassByIdDTO.fromRequest(req.params);
+
+    const cls = await classService.findClass(dto2);
 
     if (!cls) {
       return res.status(404).json({
@@ -344,15 +357,7 @@ app.get("/classes/:id/assignments", async (req: Request, res: Response) => {
       });
     }
 
-    const assignments = await prisma.assignment.findMany({
-      where: {
-        classId: id,
-      },
-      include: {
-        class: true,
-        studentTasks: true,
-      },
-    });
+    const assignments = await assignmentService.getAssignments(dto);
 
     res.status(200).json({
       error: undefined,
@@ -472,27 +477,6 @@ app.get("/student/:id/grades", async (req: Request, res: Response) => {
     });
   }
 });
-
-// composition root - bootstrap.ts
-const errorExceptionHandler = new ErrorExceptionHandler();
-
-const classService = new ClassService(database);
-const classController = new ClassController(
-  classService,
-  errorExceptionHandler.handle
-);
-
-const studentService = new StudentService(database);
-const studentController = new StudentController(
-  studentService,
-  errorExceptionHandler.handle
-);
-
-const assignmentService = new AssignmentService(database);
-const assignmentController = new AssignmentController(
-  assignmentService,
-  errorExceptionHandler.handle
-);
 
 // setupRouters conversion
 app.get("/classes", classController.getRouter());
