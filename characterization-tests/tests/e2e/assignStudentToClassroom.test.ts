@@ -37,7 +37,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
       });
       When(`I send a request to assign the student to it`, async () => {
         response = await request(app)
-          .post("/class-enrollments")
+          .post("/classes/enrollments")
           .send(requestBody);
       });
       Then(`it should enroll that student into the classroom.`, async () => {

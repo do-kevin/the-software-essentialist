@@ -4,9 +4,11 @@ const prisma = new PrismaClient();
 
 interface ClassPersistance {
   save(name: string): any;
+  saveEnrollment(classId: string, studentId: string): any;
   getByName(name: string): any;
   getAll(): any;
   get(id: string): any;
+  getEnrollment(classId: string, studentId: string): any;
 }
 
 interface StudentPersistance {
@@ -35,9 +37,11 @@ export class Database {
   private buildClassPersistance = (): ClassPersistance => {
     return {
       save: this.saveClass,
+      saveEnrollment: this.saveEnrollment,
       getByName: this.getFirstClass,
       getAll: this.getClasses,
       get: this.getClass,
+      getEnrollment: this.getEnrollment,
     };
   };
 
@@ -63,6 +67,28 @@ export class Database {
     });
 
     return cls;
+  };
+
+  private getEnrollment = async (classId: string, studentId: string) => {
+    const data = await this.prisma.classEnrollment.findFirst({
+      where: {
+        studentId,
+        classId,
+      },
+    });
+
+    return data;
+  };
+
+  private saveEnrollment = async (classId: string, studentId: string) => {
+    const data = await this.prisma.classEnrollment.create({
+      data: {
+        studentId,
+        classId,
+      },
+    });
+
+    return data;
   };
 
   private getFirstClass = async (name: string) => {

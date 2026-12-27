@@ -79,3 +79,45 @@ export class FindClassAssignmentsDTO {
     return new FindClassAssignmentsDTO(id);
   }
 }
+
+export class FindClassEnrollmentDTO {
+  constructor(public classId: string, public studentId: string) {}
+
+  static fromRequest(body: unknown) {
+    const requiredKeys = ["classId", "studentId"];
+    const isRequestInvalid =
+      !body || typeof body !== "object" || isMissingKeys(body, requiredKeys);
+
+    if (isRequestInvalid) {
+      throw new InvalidRequestBodyException(requiredKeys);
+    }
+
+    const { classId, studentId } = body as {
+      classId: string;
+      studentId: string;
+    };
+
+    return new FindClassEnrollmentDTO(classId, studentId);
+  }
+}
+
+export class CreateClassEnrollmentDTO {
+  constructor(public classId: string, public studentId: string) {}
+
+  static fromRequest(body: unknown) {
+    const requiredKeys = ["classId", "studentId"];
+    const isRequestInvalid =
+      !body || typeof body !== "object" || isMissingKeys(body, requiredKeys);
+
+    if (isRequestInvalid) {
+      throw new InvalidRequestBodyException(requiredKeys);
+    }
+
+    const { classId, studentId } = body as {
+      classId: string;
+      studentId: string;
+    };
+
+    return new CreateClassEnrollmentDTO(classId, studentId);
+  }
+}

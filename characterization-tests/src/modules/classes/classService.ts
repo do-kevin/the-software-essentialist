@@ -1,8 +1,10 @@
 import type Database from "../../database";
 import type {
   CreateClassDTO,
+  CreateClassEnrollmentDTO,
   FindClassByIdDTO,
   FindClassByNameDTO,
+  FindClassEnrollmentDTO,
 } from "./classDTOS";
 
 export class ClassService {
@@ -27,6 +29,22 @@ export class ClassService {
     const cls = await this.db.classes.save(name);
 
     return cls;
+  }
+
+  async findClassEnrollment(dto: FindClassEnrollmentDTO) {
+    const { classId, studentId } = dto;
+
+    const enrollment = await this.db.classes.getEnrollment(classId, studentId);
+
+    return enrollment;
+  }
+
+  async createClassEnrollment(dto: CreateClassEnrollmentDTO) {
+    const { classId, studentId } = dto;
+
+    const enrollment = await this.db.classes.saveEnrollment(classId, studentId);
+
+    return enrollment;
   }
 
   async findFirstCLass(dto: FindClassByNameDTO) {
