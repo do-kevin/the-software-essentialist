@@ -3,35 +3,19 @@ import Database, { prisma } from "./database";
 import { ClassService } from "./modules/classes/classService";
 import { ClassController } from "./modules/classes/classController";
 import { ErrorExceptionHandler } from "./shared/errorExceptionHandler";
-import { isMissingKeys, parseForResponse } from "./shared/utils";
+import { isMissingKeys, isUUID, parseForResponse } from "./shared/utils";
 import { StudentService } from "./modules/students/studentService";
 import { StudentController } from "./modules/students/studentController";
 import { AssignmentService } from "./modules/assignments/assignmentService";
 import { AssignmentController } from "./modules/assignments/assignmentController";
+import { ErrorExceptionType } from "../src/shared/constants";
 
 const cors = require("cors");
 const app = express();
 app.use(express.json());
 app.use(cors());
 
-const Errors = {
-  ValidationError: "ValidationError",
-  StudentNotFound: "StudentNotFound",
-  ClassNotFound: "ClassNotFound",
-  AssignmentNotFound: "AssignmentNotFound",
-  ServerError: "ServerError",
-  ClientError: "ClientError",
-  StudentAlreadyEnrolled: "StudentAlreadyEnrolled",
-  ClassAlreadyExists: "ClassAlreadyExists",
-};
-
 const database = new Database(prisma);
-
-function isUUID(id: string) {
-  return /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
-    id
-  );
-}
 
 // API Endpoints
 
@@ -40,7 +24,7 @@ app.post("/class-enrollments", async (req: Request, res: Response) => {
   try {
     if (isMissingKeys(req.body, ["studentId", "classId"])) {
       return res.status(400).json({
-        error: Errors.ValidationError,
+        error: ErrorExceptionType.ValidationError,
         data: undefined,
         success: false,
       });
@@ -57,7 +41,7 @@ app.post("/class-enrollments", async (req: Request, res: Response) => {
 
     if (!student) {
       return res.status(404).json({
-        error: Errors.StudentNotFound,
+        error: ErrorExceptionType.StudentNotFound,
         data: undefined,
         success: false,
       });
@@ -80,16 +64,18 @@ app.post("/class-enrollments", async (req: Request, res: Response) => {
 
     if (duplicatedClassEnrollment) {
       return res.status(400).json({
-        error: Errors.StudentAlreadyEnrolled,
+        error: ErrorExceptionType.StudentAlreadyEnrolled,
         data: undefined,
         success: false,
       });
     }
 
     if (!cls) {
-      return res
-        .status(404)
-        .json({ error: Errors.ClassNotFound, data: undefined, success: false });
+      return res.status(404).json({
+        error: ErrorExceptionType.ClassNotFound,
+        data: undefined,
+        success: false,
+      });
     }
 
     const classEnrollment = await prisma.classEnrollment.create({
@@ -105,9 +91,11 @@ app.post("/class-enrollments", async (req: Request, res: Response) => {
       success: true,
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
+    res.status(500).json({
+      error: ErrorExceptionType.ServerError,
+      data: undefined,
+      success: false,
+    });
   }
 });
 
@@ -116,7 +104,7 @@ app.post("/student-assignments", async (req: Request, res: Response) => {
   try {
     if (isMissingKeys(req.body, ["studentId", "assignmentId"])) {
       return res.status(400).json({
-        error: Errors.ValidationError,
+        error: ErrorExceptionType.ValidationError,
         data: undefined,
         success: false,
       });
@@ -133,7 +121,7 @@ app.post("/student-assignments", async (req: Request, res: Response) => {
 
     if (!student) {
       return res.status(404).json({
-        error: Errors.StudentNotFound,
+        error: ErrorExceptionType.StudentNotFound,
         data: undefined,
         success: false,
       });
@@ -148,7 +136,7 @@ app.post("/student-assignments", async (req: Request, res: Response) => {
 
     if (!assignment) {
       return res.status(404).json({
-        error: Errors.AssignmentNotFound,
+        error: ErrorExceptionType.AssignmentNotFound,
         data: undefined,
         success: false,
       });
@@ -167,9 +155,11 @@ app.post("/student-assignments", async (req: Request, res: Response) => {
       success: true,
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
+    res.status(500).json({
+      error: ErrorExceptionType.ServerError,
+      data: undefined,
+      success: false,
+    });
   }
 });
 
@@ -178,7 +168,7 @@ app.post("/student-assignments/submit", async (req: Request, res: Response) => {
   try {
     if (isMissingKeys(req.body, ["id"])) {
       return res.status(400).json({
-        error: Errors.ValidationError,
+        error: ErrorExceptionType.ValidationError,
         data: undefined,
         success: false,
       });
@@ -195,7 +185,7 @@ app.post("/student-assignments/submit", async (req: Request, res: Response) => {
 
     if (!studentAssignment) {
       return res.status(404).json({
-        error: Errors.AssignmentNotFound,
+        error: ErrorExceptionType.AssignmentNotFound,
         data: undefined,
         success: false,
       });
@@ -216,9 +206,11 @@ app.post("/student-assignments/submit", async (req: Request, res: Response) => {
       success: true,
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
+    res.status(500).json({
+      error: ErrorExceptionType.ServerError,
+      data: undefined,
+      success: false,
+    });
   }
 });
 
@@ -227,7 +219,7 @@ app.post("/student-assignments/grade", async (req: Request, res: Response) => {
   try {
     if (isMissingKeys(req.body, ["id", "grade"])) {
       return res.status(400).json({
-        error: Errors.ValidationError,
+        error: ErrorExceptionType.ValidationError,
         data: undefined,
         success: false,
       });
@@ -238,7 +230,7 @@ app.post("/student-assignments/grade", async (req: Request, res: Response) => {
     // validate grade
     if (!["A", "B", "C", "D"].includes(grade)) {
       return res.status(400).json({
-        error: Errors.ValidationError,
+        error: ErrorExceptionType.ValidationError,
         data: undefined,
         success: false,
       });
@@ -253,7 +245,7 @@ app.post("/student-assignments/grade", async (req: Request, res: Response) => {
 
     if (!studentAssignment) {
       return res.status(404).json({
-        error: Errors.AssignmentNotFound,
+        error: ErrorExceptionType.AssignmentNotFound,
         data: undefined,
         success: false,
       });
@@ -274,51 +266,11 @@ app.post("/student-assignments/grade", async (req: Request, res: Response) => {
       success: true,
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
-  }
-});
-
-// GET a student by id
-app.get("/students/:id", async (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
-    if (!isUUID(id)) {
-      return res.status(400).json({
-        error: Errors.ValidationError,
-        data: undefined,
-        success: false,
-      });
-    }
-    const student = await prisma.student.findUnique({
-      where: {
-        id,
-      },
-      include: {
-        classes: true,
-        assignments: true,
-        reportCards: true,
-      },
+    res.status(500).json({
+      error: ErrorExceptionType.ServerError,
+      data: undefined,
+      success: false,
     });
-
-    if (!student) {
-      return res.status(404).json({
-        error: Errors.StudentNotFound,
-        data: undefined,
-        success: false,
-      });
-    }
-
-    res.status(200).json({
-      error: undefined,
-      data: parseForResponse(student),
-      success: true,
-    });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
   }
 });
 
@@ -328,7 +280,7 @@ app.get("/assignments/:id", async (req: Request, res: Response) => {
     const { id } = req.params;
     if (!isUUID(id)) {
       return res.status(400).json({
-        error: Errors.ValidationError,
+        error: ErrorExceptionType.ValidationError,
         data: undefined,
         success: false,
       });
@@ -345,7 +297,7 @@ app.get("/assignments/:id", async (req: Request, res: Response) => {
 
     if (!assignment) {
       return res.status(404).json({
-        error: Errors.AssignmentNotFound,
+        error: ErrorExceptionType.AssignmentNotFound,
         data: undefined,
         success: false,
       });
@@ -357,9 +309,11 @@ app.get("/assignments/:id", async (req: Request, res: Response) => {
       success: true,
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
+    res.status(500).json({
+      error: ErrorExceptionType.ServerError,
+      data: undefined,
+      success: false,
+    });
   }
 });
 
@@ -369,7 +323,7 @@ app.get("/classes/:id/assignments", async (req: Request, res: Response) => {
     const { id } = req.params;
     if (!isUUID(id)) {
       return res.status(400).json({
-        error: Errors.ValidationError,
+        error: ErrorExceptionType.ValidationError,
         data: undefined,
         success: false,
       });
@@ -383,9 +337,11 @@ app.get("/classes/:id/assignments", async (req: Request, res: Response) => {
     });
 
     if (!cls) {
-      return res
-        .status(404)
-        .json({ error: Errors.ClassNotFound, data: undefined, success: false });
+      return res.status(404).json({
+        error: ErrorExceptionType.ClassNotFound,
+        data: undefined,
+        success: false,
+      });
     }
 
     const assignments = await prisma.assignment.findMany({
@@ -404,9 +360,11 @@ app.get("/classes/:id/assignments", async (req: Request, res: Response) => {
       success: true,
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
+    res.status(500).json({
+      error: ErrorExceptionType.ServerError,
+      data: undefined,
+      success: false,
+    });
   }
 });
 
@@ -416,7 +374,7 @@ app.get("/student/:id/assignments", async (req: Request, res: Response) => {
     const { id } = req.params;
     if (!isUUID(id)) {
       return res.status(400).json({
-        error: Errors.ValidationError,
+        error: ErrorExceptionType.ValidationError,
         data: undefined,
         success: false,
       });
@@ -431,7 +389,7 @@ app.get("/student/:id/assignments", async (req: Request, res: Response) => {
 
     if (!student) {
       return res.status(404).json({
-        error: Errors.StudentNotFound,
+        error: ErrorExceptionType.StudentNotFound,
         data: undefined,
         success: false,
       });
@@ -453,9 +411,11 @@ app.get("/student/:id/assignments", async (req: Request, res: Response) => {
       success: true,
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
+    res.status(500).json({
+      error: ErrorExceptionType.ServerError,
+      data: undefined,
+      success: false,
+    });
   }
 });
 
@@ -465,7 +425,7 @@ app.get("/student/:id/grades", async (req: Request, res: Response) => {
     const { id } = req.params;
     if (!isUUID(id)) {
       return res.status(400).json({
-        error: Errors.ValidationError,
+        error: ErrorExceptionType.ValidationError,
         data: undefined,
         success: false,
       });
@@ -480,7 +440,7 @@ app.get("/student/:id/grades", async (req: Request, res: Response) => {
 
     if (!student) {
       return res.status(404).json({
-        error: Errors.StudentNotFound,
+        error: ErrorExceptionType.StudentNotFound,
         data: undefined,
         success: false,
       });
@@ -505,9 +465,11 @@ app.get("/student/:id/grades", async (req: Request, res: Response) => {
       success: true,
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({ error: Errors.ServerError, data: undefined, success: false });
+    res.status(500).json({
+      error: ErrorExceptionType.ServerError,
+      data: undefined,
+      success: false,
+    });
   }
 });
 
@@ -538,6 +500,7 @@ app.get("/classes/:id", classController.getRouter());
 app.post("/classes", classController.getRouter());
 
 app.get("/students", studentController.getRouter());
+app.get("/students/:id", studentController.getRouter());
 app.post("/students", studentController.getRouter());
 app.post("/assignments", assignmentController.getRouter());
 

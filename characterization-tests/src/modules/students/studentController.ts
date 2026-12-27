@@ -7,7 +7,8 @@ import {
 import { parseForResponse } from "../../shared/utils";
 import type { ErrorHandler } from "../../shared/errorExceptionHandler";
 import { StudentService } from "./studentService";
-import { CreateStudentDTO } from "./studentDTOS";
+import { CreateStudentDTO, FindStudentByIdDTO } from "./studentDTOS";
+import { ErrorExceptionType } from "../../shared/constants";
 
 export class StudentController {
   private router: Router;
@@ -27,6 +28,7 @@ export class StudentController {
 
   private setupRoutes() {
     this.router.get("/students", this.getStudents);
+    this.router.get("/students/:id", this.getStudent);
     this.router.post("/students", this.createStudent);
   }
 
@@ -45,6 +47,34 @@ export class StudentController {
       res.status(200).json({
         error: undefined,
         data: parseForResponse(students),
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  private getStudent = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const dto = FindStudentByIdDTO.fromRequest(req.params);
+
+      const student = await this.studentService.findStudent(dto);
+
+      if (!student) {
+        return res.status(404).json({
+          error: ErrorExceptionType.StudentNotFound,
+          data: undefined,
+          success: false,
+        });
+      }
+
+      res.status(200).json({
+        error: undefined,
+        data: parseForResponse(student),
         success: true,
       });
     } catch (error) {

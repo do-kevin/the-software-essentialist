@@ -12,6 +12,7 @@ interface ClassPersistance {
 interface StudentPersistance {
   save(name: string): any;
   getAll(): any;
+  get(id: string): any;
 }
 
 interface AssignmentPersistance {
@@ -76,6 +77,7 @@ export class Database {
     return {
       save: this.saveStudent,
       getAll: this.getStudents,
+      get: this.getStudent,
     };
   };
 
@@ -92,6 +94,21 @@ export class Database {
     });
 
     return students;
+  };
+
+  private getStudent = async (id: string) => {
+    const data = await this.prisma.student.findUnique({
+      where: {
+        id,
+      },
+      include: {
+        classes: true,
+        assignments: true,
+        reportCards: true,
+      },
+    });
+
+    return data;
   };
 
   private saveStudent = async (name: string) => {

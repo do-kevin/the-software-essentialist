@@ -1,5 +1,5 @@
 import type Database from "../../database";
-import { CreateStudentDTO } from "./studentDTOS";
+import { CreateStudentDTO, FindStudentByIdDTO } from "./studentDTOS";
 
 export class StudentService {
   constructor(private db: Database) {}
@@ -7,6 +7,12 @@ export class StudentService {
   async findStudents() {
     const data = await this.db.students.getAll();
 
+    return data;
+  }
+
+  async findStudent(dto: FindStudentByIdDTO) {
+    const { id } = dto;
+    const data = await this.db.students.get(id);
     return data;
   }
 

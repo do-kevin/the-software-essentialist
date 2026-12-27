@@ -31,7 +31,6 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
 
       When(`I send a request to see them`, async () => {
         response = await request(app).get("/students");
-        console.log("res: ", response.body);
       });
 
       Then(`I will see a list of existing students.`, () => {
@@ -48,18 +47,11 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     let fakeStudent: Student;
 
     Given(`there are multiple students`, async () => {
-      fakeStudent = { id: "1", name: "Kevin" };
+      fakeStudent = await new StudentBuilder().withName("Kevin").build();
     });
 
     When(`I send a request to view a specific student`, async () => {
-      response = {
-        body: {
-          data: {
-            id: "1",
-            name: "Kevin",
-          },
-        },
-      };
+      response = await request(app).get(`/students/${fakeStudent.id}`);
     });
 
     Then(`I will see that student's information.`, async () => {

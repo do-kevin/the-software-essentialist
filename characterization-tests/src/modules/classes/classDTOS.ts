@@ -1,5 +1,8 @@
-import { InvalidRequestBodyException } from "../../shared/exceptions";
-import { isMissingKeys } from "../../shared/utils";
+import {
+  IdIsNotValidException,
+  InvalidRequestBodyException,
+} from "../../shared/exceptions";
+import { isMissingKeys, isUUID } from "../../shared/utils";
 
 export class CreateClassDTO {
   constructor(public name: string) {}
@@ -50,6 +53,10 @@ export class FindClassByIdDTO {
     }
 
     const { id } = body as { id: string };
+
+    if (!isUUID(id)) {
+      throw new IdIsNotValidException(id);
+    }
 
     return new FindClassByIdDTO(id);
   }
