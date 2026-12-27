@@ -502,6 +502,8 @@ app.post("/classes", classController.getRouter());
 app.get("/students", studentController.getRouter());
 app.get("/students/:id", studentController.getRouter());
 app.post("/students", studentController.getRouter());
+
+app.get("/assignments", assignmentController.getRouter());
 app.post("/assignments", assignmentController.getRouter());
 
 export { app };

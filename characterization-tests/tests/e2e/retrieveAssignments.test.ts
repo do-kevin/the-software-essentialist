@@ -1,11 +1,13 @@
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
 import { resetDatabase } from "../fixtures/reset";
 import { ClassroomBuilder } from "../fixtures/builders/classroomBuilder";
-import { Assignment } from "@prisma/client";
+import { Assignment, Class } from "@prisma/client";
 import request from "supertest";
 import { app } from "../../src";
 import { expect } from "vitest";
 import { faker } from "@faker-js/faker";
+import { title } from "process";
+import { AssignmentBuilder } from "../fixtures/builders/assignmentBuilder";
 
 const feature = await loadFeature(
   "tests/features/retrieve-assignments.feature"
@@ -20,20 +22,37 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     `Successfully retrieve a list of assignments`,
     ({ Given, When, Then }) => {
       let response: any = {};
-      let assignment: Partial<Pick<Assignment, "title">>;
+      const targetAssignmentName = "Calculus I: Lesson 1";
+      let classroom: Class;
 
-      Given(`there are multiple assignments`, () => {
-        assignment = {
-          title: faker.commerce.productName(),
-        };
+      Given(`there are multiple assignments`, async () => {
+        classroom = await new ClassroomBuilder().withName("Math").build();
+
+        await Promise.all([
+          new AssignmentBuilder()
+            .withClassId(classroom.id)
+            .withTitle(faker.book.title())
+            .build(),
+          new AssignmentBuilder()
+            .withClassId(classroom.id)
+            .withTitle(targetAssignmentName)
+            .build(),
+          new AssignmentBuilder()
+            .withClassId(classroom.id)
+            .withTitle(faker.book.title())
+            .build(),
+        ]);
       });
 
-      When(`I send a request to see them`, () => {});
+      When(`I send a request to see them`, async () => {
+        response = await request(app).get("/assignments");
+        console.log("res: ", response.body);
+      });
 
       Then(`I will see a list of assignments.`, () => {
         expect(response.body.data.length).toEqual(3);
         expect(response.body.data).toContainEqual(
-          expect.objectContaining({ title: assignment.title })
+          expect.objectContaining({ title: targetAssignmentName })
         );
       });
     }

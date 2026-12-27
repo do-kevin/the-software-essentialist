@@ -26,12 +26,31 @@ export class AssignmentController {
   }
 
   private setupRoutes() {
+    this.router.get("/assignments", this.getAssignments);
     this.router.post("/assignments", this.createAssignment);
   }
 
   private setupErrorHandler() {
     this.router.use(this.errorHandler);
   }
+
+  private getAssignments = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const data = await this.assignmentService.getAssignments();
+
+      res.status(200).json({
+        error: undefined,
+        data: parseForResponse(data),
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 
   private createAssignment = async (
     req: Request,
