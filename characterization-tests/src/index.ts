@@ -9,8 +9,6 @@ import { StudentController } from "./modules/students/studentController";
 import { AssignmentService } from "./modules/assignments/assignmentService";
 import { AssignmentController } from "./modules/assignments/assignmentController";
 import { ErrorExceptionType } from "../src/shared/constants";
-import { GetAssignmentsDTO } from "./modules/assignments/assignmentDTOS";
-import { FindClassByIdDTO } from "./modules/classes/classDTOS";
 
 const cors = require("cors");
 const app = express();
@@ -23,10 +21,6 @@ const database = new Database(prisma);
 const errorExceptionHandler = new ErrorExceptionHandler();
 
 const classService = new ClassService(database);
-const classController = new ClassController(
-  classService,
-  errorExceptionHandler.handle
-);
 
 const studentService = new StudentService(database);
 const studentController = new StudentController(
@@ -36,6 +30,12 @@ const studentController = new StudentController(
 
 const assignmentService = new AssignmentService(database);
 const assignmentController = new AssignmentController(
+  assignmentService,
+  errorExceptionHandler.handle
+);
+
+const classController = new ClassController(
+  classService,
   assignmentService,
   errorExceptionHandler.handle
 );
@@ -297,45 +297,6 @@ app.post("/student-assignments/grade", async (req: Request, res: Response) => {
   }
 });
 
-// GET all assignments for class
-app.get("/classes/:id/assignments", async (req: Request, res: Response) => {
-  try {
-    const dto = GetAssignmentsDTO.fromRequest({
-      classId: req.params.id,
-    });
-
-    const dto2 = FindClassByIdDTO.fromRequest(req.params);
-
-    const cls = await classService.findClass(dto2);
-
-    console.log("cls: ", cls);
-
-    if (!cls) {
-      return res.status(404).json({
-        error: ErrorExceptionType.ClassNotFound,
-        data: undefined,
-        success: false,
-      });
-    }
-
-    const assignments = await assignmentService.getAssignments(dto);
-
-    console.log("assignments: ", assignments);
-
-    res.status(200).json({
-      error: undefined,
-      data: parseForResponse(assignments),
-      success: true,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: ErrorExceptionType.ServerError,
-      data: undefined,
-      success: false,
-    });
-  }
-});
-
 // GET all student submitted assignments
 app.get("/student/:id/assignments", async (req: Request, res: Response) => {
   try {
@@ -444,6 +405,7 @@ app.get("/student/:id/grades", async (req: Request, res: Response) => {
 // setupRouters conversion
 app.get("/classes", classController.getRouter());
 app.get("/classes/:id", classController.getRouter());
+app.get("/classes/:id/assignments", classController.getRouter());
 app.post("/classes", classController.getRouter());
 
 app.get("/students", studentController.getRouter());

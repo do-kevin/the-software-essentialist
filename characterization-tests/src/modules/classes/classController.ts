@@ -5,9 +5,15 @@ import {
   type NextFunction,
 } from "express";
 import { ClassService } from "./classService";
-import { CreateClassDTO, FindClassByIdDTO } from "./classDTOS";
+import {
+  CreateClassDTO,
+  FindClassAssignmentsDTO,
+  FindClassByIdDTO,
+} from "./classDTOS";
 import { parseForResponse } from "../../shared/utils";
 import type { ErrorHandler } from "../../shared/errorExceptionHandler";
+import { ErrorExceptionType } from "../../shared/constants";
+import { AssignmentService } from "../assignments/assignmentService";
 
 const Errors = {
   ClassAlreadyExists: "ClassAlreadyExists",
@@ -18,6 +24,7 @@ export class ClassController {
 
   constructor(
     private classService: ClassService,
+    private assignmentService: AssignmentService,
     private errorHandler: ErrorHandler
   ) {
     this.router = Router();
@@ -32,6 +39,7 @@ export class ClassController {
   private setupRoutes() {
     this.router.get("/classes", this.getClasses);
     this.router.get("/classes/:id", this.getClass);
+    this.router.get("/classes/:id/assignments", this.getClassAssignments);
     this.router.post("/classes", this.createClass);
   }
 
@@ -104,6 +112,36 @@ export class ClassController {
       });
     } catch (error) {
       next(error);
+    }
+  };
+
+  private getClassAssignments = async (req: Request, res: Response) => {
+    try {
+      const dto = FindClassAssignmentsDTO.fromRequest(req.params);
+
+      const cls = await this.classService.findClass({ id: dto.classId });
+
+      if (!cls) {
+        return res.status(404).json({
+          error: ErrorExceptionType.ClassNotFound,
+          data: undefined,
+          success: false,
+        });
+      }
+
+      const assignments = await this.assignmentService.getAssignments(dto);
+
+      res.status(200).json({
+        error: undefined,
+        data: parseForResponse(assignments),
+        success: true,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: ErrorExceptionType.ServerError,
+        data: undefined,
+        success: false,
+      });
     }
   };
 }
