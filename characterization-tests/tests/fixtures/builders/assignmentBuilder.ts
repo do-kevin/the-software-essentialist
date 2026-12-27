@@ -1,4 +1,4 @@
-import { Assignment, Class } from "@prisma/client";
+import { Assignment } from "@prisma/client";
 import { prisma } from "../../../src/database";
 import { ClassroomBuilder } from "./classroomBuilder";
 

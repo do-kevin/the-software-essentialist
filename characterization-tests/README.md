@@ -21,6 +21,9 @@ The database schema is as follows:
 
 ## Generating tests for features
 
+- Create a `.feature` file first.
+- Then run a similar line in the terminal like this one to generate your test file w/ your prefilled scenarios:
+
 ```node node_modules/@amiceli/vitest-cucumber/dist/cli-generate.mjs --feature tests/features/create-classroom.feature --spec tests/e2e/createClassroom.test.ts
 
 ```
