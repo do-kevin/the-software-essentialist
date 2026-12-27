@@ -42,6 +42,9 @@ export class AssignmentBuilder {
         classId,
         title: this.assignment.title as string,
       },
+      include: {
+        class: true,
+      },
     });
   };
 }

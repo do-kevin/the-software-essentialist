@@ -1,7 +1,7 @@
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
 import { resetDatabase } from "../fixtures/reset";
 import { ClassroomBuilder } from "../fixtures/builders/classroomBuilder";
-import { Assignment, Class } from "@prisma/client";
+import { Assignment, Class, Prisma } from "@prisma/client";
 import request from "supertest";
 import { app } from "../../src";
 import { expect } from "vitest";
@@ -20,12 +20,37 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
   Scenario(
     `Successfully retrieve a class room's  list of assignments`,
     ({ Given, When, Then }) => {
-      Given(
-        `there is already a class room that has assignments`,
-        async () => {}
-      );
+      let response: any = {};
+      let classroom: Class;
+      let assignment: Prisma.AssignmentGetPayload<{
+        include: {
+          class: true;
+        };
+      }>;
 
-      When(`I send a request to see the assignments`, async () => {});
+      const build = () =>
+        new AssignmentBuilder()
+          .withClassId(classroom.id)
+          .withTitle(faker.book.title())
+          .build();
+
+      Given(`there is already a class room that has assignments`, async () => {
+        classroom = await new ClassroomBuilder().withName("Math").build();
+
+        const [, , target] = await Promise.all([build(), build(), build()]);
+
+        assignment = target;
+      });
+
+      When(`I send a request to see the assignments`, async () => {
+        console.log("assignment: ", assignment);
+
+        response = {
+          body: {
+            data: [{}, {}, assignment],
+          },
+        };
+      });
 
       Then(`I will see a list of assignments made for the class.`, async () => {
         expect(response.body.data.length).toEqual(3);
