@@ -49,8 +49,10 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
 
       When(`I send a request to assign the student to it`, async () => {
         response = await request(app)
-          .post("/student-assignments")
-          .send(requestBody);
+          .post(`/assignments/${requestBody.assignmentId}/student`)
+          .send({
+            studentId: requestBody.studentId,
+          });
       });
 
       Then(`the assignment have that student associated with it.`, () => {

@@ -69,3 +69,32 @@ export class CreateAssignmentDTO {
     return new CreateAssignmentDTO(classId, title);
   }
 }
+
+export class SetStudentAssignmentDTO {
+  constructor(public assignmentId: string, public studentId: string) {}
+
+  static fromRequest(body: unknown) {
+    const requiredKeys = ["assignmentId", "studentId"];
+    const isRequestInvalid =
+      !body || typeof body !== "object" || isMissingKeys(body, requiredKeys);
+
+    if (isRequestInvalid) {
+      throw new InvalidRequestBodyException(requiredKeys);
+    }
+
+    const { assignmentId, studentId } = body as {
+      assignmentId: string;
+      studentId: string;
+    };
+
+    if (!isUUID(assignmentId)) {
+      throw new IdIsNotValidException(assignmentId);
+    }
+
+    if (!isUUID(studentId)) {
+      throw new IdIsNotValidException(studentId);
+    }
+
+    return new SetStudentAssignmentDTO(assignmentId, studentId);
+  }
+}

@@ -21,6 +21,7 @@ interface AssignmentPersistance {
   save(classId: string, title: string): any;
   getAll(classId: string): any;
   get(id: string): any;
+  set(assignmentId: string, studentId: string): any;
 }
 
 export class Database {
@@ -152,6 +153,7 @@ export class Database {
       getAll: this.getAssignments,
       get: this.getAssignment,
       save: this.saveAssignment,
+      set: this.setAssignment,
     };
   };
 
@@ -181,6 +183,17 @@ export class Database {
     });
 
     return assignment;
+  };
+
+  private setAssignment = async (assignmentId: string, studentId: string) => {
+    const studentAssignment = await this.prisma.studentAssignment.create({
+      data: {
+        studentId,
+        assignmentId,
+      },
+    });
+
+    return studentAssignment;
   };
 
   private saveAssignment = async (classId: string, title: string) => {

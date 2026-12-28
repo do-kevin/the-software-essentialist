@@ -11,14 +11,17 @@ import {
   CreateAssignmentDTO,
   GetAssignmentDTO,
   GetAssignmentsDTO,
+  SetStudentAssignmentDTO,
 } from "./assignmentDTOS";
 import { ErrorExceptionType } from "../../shared/constants";
+import { StudentService } from "../students/studentService";
 
 export class AssignmentController {
   private router: Router;
 
   constructor(
     private assignmentService: AssignmentService,
+    private studentService: StudentService,
     private errorHandler: ErrorHandler
   ) {
     this.router = Router();
@@ -34,6 +37,7 @@ export class AssignmentController {
     this.router.get("/assignments", this.getAssignments);
     this.router.get("/assignments/:id", this.getAssignment);
     this.router.post("/assignments", this.createAssignment);
+    this.router.post("/assignments/:id/student", this.setAssignment);
   }
 
   private setupErrorHandler() {
@@ -101,6 +105,58 @@ export class AssignmentController {
       res.status(201).json({
         error: undefined,
         data: parseForResponse(data),
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  private setAssignment = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const input = {
+        assignmentId: req.params.id,
+        studentId: req.body.studentId,
+      };
+
+      const dto = await SetStudentAssignmentDTO.fromRequest(input);
+
+      const { studentId, assignmentId } = dto;
+
+      const student = await this.studentService.findStudent({
+        id: studentId,
+      });
+
+      if (!student) {
+        return res.status(404).json({
+          error: ErrorExceptionType.StudentNotFound,
+          data: undefined,
+          success: false,
+        });
+      }
+
+      const assignment = await this.assignmentService.getAssignment({
+        id: assignmentId,
+      });
+
+      if (!assignment) {
+        return res.status(404).json({
+          error: ErrorExceptionType.AssignmentNotFound,
+          data: undefined,
+          success: false,
+        });
+      }
+
+      const studentAssignment =
+        await this.assignmentService.setStudentAssignment(dto);
+
+      res.status(201).json({
+        error: undefined,
+        data: parseForResponse(studentAssignment),
         success: true,
       });
     } catch (error) {
