@@ -13,3 +13,5 @@ export const anAssignment = () => new AssignmentBuilder();
 export const anEnrolledStudent = () => new EnrolledStudentBuilder();
 
 export const aStudentAssignment = () => new StudentAssignmentBuilder();
+
+export const aStudentAssigment = () => new StudentAssignmentBuilder();

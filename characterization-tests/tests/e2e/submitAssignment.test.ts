@@ -2,24 +2,15 @@ import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
 import request from "supertest";
 import { expect } from "vitest";
 import { app } from "../../src/index";
-import { faker } from "@faker-js/faker";
 import { resetDatabase } from "../fixtures/reset";
-import {
-  Assignment,
-  Class,
-  ClassEnrollment,
-  StudentAssignment,
-} from "@prisma/client";
+import { StudentAssignment } from "@prisma/client";
 import { ClassroomBuilder } from "../fixtures/builders/classroomBuilder";
-import { StudentBuilder } from "../fixtures/builders/studentBuilder";
-import { AssignmentBuilder } from "../fixtures/builders/assignmentBuilder";
-import { EnrolledStudentBuilder } from "../fixtures/builders/enrolledStudentBuilder";
-import { StudentAssignmentBuilder } from "../fixtures/builders/studentAssignmentBuilder";
 import {
   aClassroom,
   anAssignment,
   anEnrolledStudent,
   aStudent,
+  aStudentAssigment,
 } from "../fixtures/builders";
 
 const feature = await loadFeature("tests/features/submit-assignment.feature");
@@ -34,24 +25,16 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     ({ Given, When, Then }) => {
       let response: any = {};
       let classBuilder: ClassroomBuilder;
-      let enrolledStudent: EnrolledStudentBuilder;
-      let assignment: AssignmentBuilder;
       let studentAssignment: StudentAssignment;
 
       let requestBody: Partial<Pick<StudentAssignment, "id" & "status">> = {};
 
       Given(`I have been assigned to an assignment`, async () => {
-        classBuilder = aClassroom().withName("Math");
+        classBuilder = aClassroom();
 
-        enrolledStudent = await new EnrolledStudentBuilder()
-          .from(classBuilder)
-          .and(aStudent().withName(faker.person.fullName()));
-
-        assignment = anAssignment().from(classBuilder).withTitle("Algebra");
-
-        studentAssignment = await new StudentAssignmentBuilder()
-          .from(enrolledStudent)
-          .and(assignment)
+        studentAssignment = await aStudentAssigment()
+          .from(anEnrolledStudent().from(classBuilder).and(aStudent()))
+          .and(anAssignment().from(classBuilder))
           .build();
       });
 
@@ -64,8 +47,6 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
         response = await request(app)
           .patch(`/assignments/submit`)
           .send(requestBody);
-
-        console.log("res: ", response.body);
       });
 
       Then(`I will see my assignment's status change.`, () => {

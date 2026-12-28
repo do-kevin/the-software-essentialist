@@ -194,7 +194,6 @@ export class AssignmentController {
     next: NextFunction
   ) => {
     try {
-      console.log("body: ", req.body);
       const dto = SetAssignmentStatusDTO.fromRequest(req.body);
 
       let studentAssignment = await this.assignmentService.getStudentAssignment(
@@ -209,12 +208,12 @@ export class AssignmentController {
         });
       }
 
-      const { id } = dto;
+      const { id, status } = dto;
 
       studentAssignment =
         await this.assignmentService.setStudentAssignmentStatus({
           id,
-          status: "submitted",
+          status,
         });
 
       res.status(200).json({

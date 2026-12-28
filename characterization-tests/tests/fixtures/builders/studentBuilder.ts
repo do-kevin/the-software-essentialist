@@ -6,7 +6,9 @@ export class StudentBuilder {
   private student: Partial<Student>;
 
   constructor() {
-    this.student = {};
+    this.student = {
+      name: faker.person.fullName(),
+    };
   }
 
   withRandomDetails = () => {
