@@ -22,6 +22,8 @@ interface AssignmentPersistance {
   getAll(classId: string): any;
   get(id: string): any;
   set(assignmentId: string, studentId: string): any;
+  getStudentAssignment(id: string): any;
+  updateAssignmentStatus(id: string, status?: string): any;
 }
 
 export class Database {
@@ -154,6 +156,8 @@ export class Database {
       get: this.getAssignment,
       save: this.saveAssignment,
       set: this.setAssignment,
+      getStudentAssignment: this.getStudentAssignment,
+      updateAssignmentStatus: this.updateStudentAssignment,
     };
   };
 
@@ -185,6 +189,16 @@ export class Database {
     return assignment;
   };
 
+  private getStudentAssignment = async (id: string) => {
+    const studentAssignment = await this.prisma.studentAssignment.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    return studentAssignment;
+  };
+
   private setAssignment = async (assignmentId: string, studentId: string) => {
     const studentAssignment = await this.prisma.studentAssignment.create({
       data: {
@@ -205,6 +219,19 @@ export class Database {
     });
 
     return assignment;
+  };
+
+  private updateStudentAssignment = async (id: string, status: string) => {
+    const studentAssignment = await this.prisma.studentAssignment.update({
+      where: {
+        id,
+      },
+      data: {
+        status,
+      },
+    });
+
+    return studentAssignment;
   };
 }
 

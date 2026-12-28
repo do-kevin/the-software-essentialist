@@ -3,6 +3,8 @@ import type {
   CreateAssignmentDTO,
   GetAssignmentDTO,
   GetAssignmentsDTO,
+  GetStudentAssignmentDTO,
+  SetAssignmentStatusDTO,
   SetStudentAssignmentDTO,
 } from "./assignmentDTOS";
 
@@ -28,10 +30,26 @@ export class AssignmentService {
     return data;
   }
 
+  async getStudentAssignment(dto: GetStudentAssignmentDTO) {
+    const { id } = dto;
+
+    const data = await this.db.assignments.getStudentAssignment(id);
+
+    return data;
+  }
+
   async setStudentAssignment(dto: SetStudentAssignmentDTO) {
     const { assignmentId, studentId } = dto;
 
     const data = await this.db.assignments.set(assignmentId, studentId);
+
+    return data;
+  }
+
+  async setStudentAssignmentStatus(dto: SetAssignmentStatusDTO) {
+    const { id, status } = dto;
+
+    const data = await this.db.assignments.updateAssignmentStatus(id, status);
 
     return data;
   }

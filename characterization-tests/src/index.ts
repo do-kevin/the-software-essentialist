@@ -45,55 +45,55 @@ const classController = new ClassController(
 // API Endpoints
 
 // POST student submitted assignment
-app.post("/student-assignments/submit", async (req: Request, res: Response) => {
-  try {
-    if (isMissingKeys(req.body, ["id"])) {
-      return res.status(400).json({
-        error: ErrorExceptionType.ValidationError,
-        data: undefined,
-        success: false,
-      });
-    }
+// app.post("/student-assignments/submit", async (req: Request, res: Response) => {
+//   try {
+//     if (isMissingKeys(req.body, ["id"])) {
+//       return res.status(400).json({
+//         error: ErrorExceptionType.ValidationError,
+//         data: undefined,
+//         success: false,
+//       });
+//     }
 
-    const { id } = req.body;
+//     const { id } = req.body;
 
-    // check if student assignment exists
-    const studentAssignment = await prisma.studentAssignment.findUnique({
-      where: {
-        id,
-      },
-    });
+//     // check if student assignment exists
+//     const studentAssignment = await prisma.studentAssignment.findUnique({
+//       where: {
+//         id,
+//       },
+//     });
 
-    if (!studentAssignment) {
-      return res.status(404).json({
-        error: ErrorExceptionType.AssignmentNotFound,
-        data: undefined,
-        success: false,
-      });
-    }
+//     if (!studentAssignment) {
+//       return res.status(404).json({
+//         error: ErrorExceptionType.AssignmentNotFound,
+//         data: undefined,
+//         success: false,
+//       });
+//     }
 
-    const studentAssignmentUpdated = await prisma.studentAssignment.update({
-      where: {
-        id,
-      },
-      data: {
-        status: "submitted",
-      },
-    });
+//     const studentAssignmentUpdated = await prisma.studentAssignment.update({
+//       where: {
+//         id,
+//       },
+//       data: {
+//         status: "submitted",
+//       },
+//     });
 
-    res.status(200).json({
-      error: undefined,
-      data: parseForResponse(studentAssignmentUpdated),
-      success: true,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: ErrorExceptionType.ServerError,
-      data: undefined,
-      success: false,
-    });
-  }
-});
+//     res.status(200).json({
+//       error: undefined,
+//       data: parseForResponse(studentAssignmentUpdated),
+//       success: true,
+//     });
+//   } catch (error) {
+//     res.status(500).json({
+//       error: ErrorExceptionType.ServerError,
+//       data: undefined,
+//       success: false,
+//     });
+//   }
+// });
 
 // POST student assignment graded
 app.post("/student-assignments/grade", async (req: Request, res: Response) => {
@@ -270,6 +270,7 @@ app.post("/students", studentController.getRouter());
 app.get("/assignments", assignmentController.getRouter());
 app.get("/assignments/:id", assignmentController.getRouter());
 app.post("/assignments", assignmentController.getRouter());
+app.patch("/assignments/submit", assignmentController.getRouter());
 app.post("/assignments/:id/student", assignmentController.getRouter());
 
 export { app };

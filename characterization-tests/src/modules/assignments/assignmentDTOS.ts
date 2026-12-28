@@ -70,6 +70,30 @@ export class CreateAssignmentDTO {
   }
 }
 
+export class GetStudentAssignmentDTO {
+  constructor(public id: string) {}
+
+  static fromRequest(body: unknown) {
+    const requiredKeys = ["id"];
+    const isRequestInvalid =
+      !body || typeof body !== "object" || isMissingKeys(body, requiredKeys);
+
+    if (isRequestInvalid) {
+      throw new InvalidRequestBodyException(requiredKeys);
+    }
+
+    const { id } = body as {
+      id: string;
+    };
+
+    if (!isUUID(id)) {
+      throw new IdIsNotValidException(id);
+    }
+
+    return new GetStudentAssignmentDTO(id);
+  }
+}
+
 export class SetStudentAssignmentDTO {
   constructor(public assignmentId: string, public studentId: string) {}
 
@@ -96,5 +120,30 @@ export class SetStudentAssignmentDTO {
     }
 
     return new SetStudentAssignmentDTO(assignmentId, studentId);
+  }
+}
+
+export class SetAssignmentStatusDTO {
+  constructor(public id: string, public status?: string) {}
+
+  static fromRequest(body: unknown) {
+    const requiredKeys = ["id"];
+    const isRequestInvalid =
+      !body || typeof body !== "object" || isMissingKeys(body, requiredKeys);
+
+    if (isRequestInvalid) {
+      throw new InvalidRequestBodyException(requiredKeys);
+    }
+
+    const { id, status } = body as {
+      id: string;
+      status: string;
+    };
+
+    if (!isUUID(id)) {
+      throw new IdIsNotValidException(id);
+    }
+
+    return new SetAssignmentStatusDTO(id, status);
   }
 }
