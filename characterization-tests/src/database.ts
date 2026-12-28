@@ -24,6 +24,7 @@ interface AssignmentPersistance {
   set(assignmentId: string, studentId: string): any;
   getStudentAssignment(id: string): any;
   updateAssignmentStatus(id: string, status?: string): any;
+  grade(id: string, grade: string): any;
 }
 
 export class Database {
@@ -158,6 +159,7 @@ export class Database {
       set: this.setAssignment,
       getStudentAssignment: this.getStudentAssignment,
       updateAssignmentStatus: this.updateStudentAssignment,
+      grade: this.updateGrade,
     };
   };
 
@@ -228,6 +230,19 @@ export class Database {
       },
       data: {
         status,
+      },
+    });
+
+    return studentAssignment;
+  };
+
+  private updateGrade = async (id: string, grade: string) => {
+    const studentAssignment = await this.prisma.studentAssignment.update({
+      where: {
+        id,
+      },
+      data: {
+        grade,
       },
     });
 

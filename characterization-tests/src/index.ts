@@ -3,7 +3,7 @@ import Database, { prisma } from "./database";
 import { ClassService } from "./modules/classes/classService";
 import { ClassController } from "./modules/classes/classController";
 import { ErrorExceptionHandler } from "./shared/errorExceptionHandler";
-import { isMissingKeys, isUUID, parseForResponse } from "./shared/utils";
+import { isUUID, parseForResponse } from "./shared/utils";
 import { StudentService } from "./modules/students/studentService";
 import { StudentController } from "./modules/students/studentController";
 import { AssignmentService } from "./modules/assignments/assignmentService";
@@ -43,66 +43,6 @@ const classController = new ClassController(
 );
 
 // API Endpoints
-
-// POST student assignment graded
-app.post("/student-assignments/grade", async (req: Request, res: Response) => {
-  try {
-    if (isMissingKeys(req.body, ["id", "grade"])) {
-      return res.status(400).json({
-        error: ErrorExceptionType.ValidationError,
-        data: undefined,
-        success: false,
-      });
-    }
-
-    const { id, grade } = req.body;
-
-    // validate grade
-    if (!["A", "B", "C", "D"].includes(grade)) {
-      return res.status(400).json({
-        error: ErrorExceptionType.ValidationError,
-        data: undefined,
-        success: false,
-      });
-    }
-
-    // check if student assignment exists
-    const studentAssignment = await prisma.studentAssignment.findUnique({
-      where: {
-        id,
-      },
-    });
-
-    if (!studentAssignment) {
-      return res.status(404).json({
-        error: ErrorExceptionType.AssignmentNotFound,
-        data: undefined,
-        success: false,
-      });
-    }
-
-    const studentAssignmentUpdated = await prisma.studentAssignment.update({
-      where: {
-        id,
-      },
-      data: {
-        grade,
-      },
-    });
-
-    res.status(200).json({
-      error: undefined,
-      data: parseForResponse(studentAssignmentUpdated),
-      success: true,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: ErrorExceptionType.ServerError,
-      data: undefined,
-      success: false,
-    });
-  }
-});
 
 // GET all student submitted assignments
 app.get("/student/:id/assignments", async (req: Request, res: Response) => {
@@ -216,10 +156,6 @@ app.get("/students", studentController.getRouter());
 app.get("/students/:id", studentController.getRouter());
 app.post("/students", studentController.getRouter());
 
-app.get("/assignments", assignmentController.getRouter());
-app.get("/assignments/:id", assignmentController.getRouter());
-app.post("/assignments", assignmentController.getRouter());
-app.patch("/assignments/submit", assignmentController.getRouter());
-app.post("/assignments/:id/student", assignmentController.getRouter());
+app.use("/assignments", assignmentController.getRouter());
 
 export { app };

@@ -22,27 +22,34 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
 
   Scenario(`Successfully grade student assignment`, ({ Given, When, Then }) => {
     let response: any = {};
-    let studentAssignment: Partial<Pick<StudentAssignment, "id" | "grade">>;
+    let studentAssignment: StudentAssignment;
+    let classBuilder: ClassroomBuilder;
+    let requestBody: Partial<Pick<StudentAssignment, "id" | "grade">> = {};
 
-    Given(`there is a submitted student assignment`, () => {
-      studentAssignment = {
-        id: faker.string.uuid(),
-      };
+    Given(`there is a submitted student assignment`, async () => {
+      classBuilder = aClassroom();
+
+      studentAssignment = await aStudentAssigment()
+        .from(anEnrolledStudent().from(classBuilder).and(aStudent()))
+        .and(anAssignment().from(classBuilder))
+        .isSubmitted()
+        .build();
     });
 
-    When(`I send a request to set a grade on it`, () => {
-      response = {
-        body: {
-          data: {
-            id: studentAssignment.id,
-            grade: "B",
-          },
-        },
+    When(`I send a request to set a grade on it`, async () => {
+      requestBody = {
+        id: studentAssignment.id,
+        grade: "B",
       };
+
+      response = await request(app)
+        .patch("/assignments/grade")
+        .send(requestBody);
     });
 
     Then(`the student will see the grade from their assignment.`, () => {
       expect(response.body.data.id).toBe(studentAssignment.id);
+      expect(response.body.data.status).toBe("submitted");
       expect(response.body.data.grade).toBe("B");
     });
   });

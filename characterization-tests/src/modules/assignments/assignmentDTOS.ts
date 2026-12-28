@@ -147,3 +147,34 @@ export class SetAssignmentStatusDTO {
     return new SetAssignmentStatusDTO(id, status);
   }
 }
+
+export class GradeAssignmentDTO {
+  constructor(public id: string, public grade: string) {}
+
+  static fromRequest(body: unknown) {
+    const requiredKeys = ["id", "grade"];
+    const isRequestInvalid =
+      !body || typeof body !== "object" || isMissingKeys(body, requiredKeys);
+
+    if (isRequestInvalid) {
+      throw new InvalidRequestBodyException(requiredKeys);
+    }
+
+    const { id, grade } = body as {
+      id: string;
+      grade: string;
+    };
+
+    if (!isUUID(id)) {
+      throw new IdIsNotValidException(id);
+    }
+
+    if (grade) {
+      if (!["A", "B", "C", "D", "F"].includes(grade)) {
+        throw new InvalidRequestBodyException(["grade"]);
+      }
+    }
+
+    return new GradeAssignmentDTO(id, grade);
+  }
+}

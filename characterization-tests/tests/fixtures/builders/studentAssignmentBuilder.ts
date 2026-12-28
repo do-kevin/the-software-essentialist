@@ -22,6 +22,11 @@ export class StudentAssignmentBuilder {
     return this;
   };
 
+  isSubmitted = () => {
+    this.studentAssignment.status = "submitted";
+    return this;
+  };
+
   build = async () => {
     if (!this.enrolledStudentBuilder) {
       throw new Error("You must define the enrolledStudentBuilder");
@@ -38,6 +43,7 @@ export class StudentAssignmentBuilder {
       data: {
         studentId: student.studentId,
         assignmentId: assignment.id,
+        status: this.studentAssignment.status,
       },
     });
   };

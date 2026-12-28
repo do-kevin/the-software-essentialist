@@ -12,6 +12,7 @@ import {
   GetAssignmentDTO,
   GetAssignmentsDTO,
   GetStudentAssignmentDTO,
+  GradeAssignmentDTO,
   SetAssignmentStatusDTO,
   SetStudentAssignmentDTO,
 } from "./assignmentDTOS";
@@ -36,12 +37,13 @@ export class AssignmentController {
   }
 
   private setupRoutes() {
-    this.router.get("/assignments", this.getAssignments);
-    this.router.get("/assignments/:id", this.getAssignment);
-    this.router.get("/assignments/student", this.findStudentAssignment);
-    this.router.post("/assignments", this.createAssignment);
-    this.router.post("/assignments/:id/student", this.setAssignment);
-    this.router.patch("/assignments/submit", this.submitAssignment);
+    this.router.get("/", this.getAssignments);
+    this.router.get("/:id", this.getAssignment);
+    this.router.get("/student", this.findStudentAssignment);
+    this.router.post("/", this.createAssignment);
+    this.router.post("/:id/student", this.setAssignment);
+    this.router.patch("/submit", this.submitAssignment);
+    this.router.patch("/grade", this.gradeAssignment);
   }
 
   private setupErrorHandler() {
@@ -215,6 +217,40 @@ export class AssignmentController {
           id,
           status,
         });
+
+      res.status(200).json({
+        error: undefined,
+        data: parseForResponse(studentAssignment),
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  private gradeAssignment = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const dto = GradeAssignmentDTO.fromRequest(req.body);
+
+      let studentAssignment = await this.assignmentService.getStudentAssignment(
+        dto
+      );
+
+      if (!studentAssignment) {
+        return res.status(404).json({
+          error: ErrorExceptionType.AssignmentNotFound,
+          data: undefined,
+          success: false,
+        });
+      }
+
+      studentAssignment = await this.assignmentService.gradeStudentAssignment(
+        dto
+      );
 
       res.status(200).json({
         error: undefined,
