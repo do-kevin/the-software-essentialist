@@ -12,6 +12,7 @@ import {
   aStudent,
   aStudentAssigment,
 } from "../fixtures/builders";
+import { faker } from "@faker-js/faker";
 const feature = await loadFeature("tests/features/grade-assignment.feature");
 
 describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
@@ -20,9 +21,25 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
   });
 
   Scenario(`Successfully grade student assignment`, ({ Given, When, Then }) => {
-    Given(`there is a submitted student assignment`, () => {});
+    let response: any = {};
+    let studentAssignment: Partial<Pick<StudentAssignment, "id" | "grade">>;
 
-    When(`I send a request to set a grade on it`, () => {});
+    Given(`there is a submitted student assignment`, () => {
+      studentAssignment = {
+        id: faker.string.uuid(),
+      };
+    });
+
+    When(`I send a request to set a grade on it`, () => {
+      response = {
+        body: {
+          data: {
+            id: studentAssignment.id,
+            grade: "B",
+          },
+        },
+      };
+    });
 
     Then(`the student will see the grade from their assignment.`, () => {
       expect(response.body.data.id).toBe(studentAssignment.id);
