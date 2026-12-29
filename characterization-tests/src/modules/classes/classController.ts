@@ -13,9 +13,13 @@ import {
 } from "./classDTOS";
 import { parseForResponse } from "../../shared/utils";
 import type { ErrorHandler } from "../../shared/errorExceptionHandler";
-import { ErrorExceptionType } from "../../shared/constants";
 import { AssignmentService } from "../assignments/assignmentService";
 import { StudentService } from "../students/studentService";
+import {
+  ClassNotFoundException,
+  StudentAlreadyEnrolledException,
+  StudentNotFoundException,
+} from "../../shared/exceptions";
 
 const Errors = {
   ClassAlreadyExists: "ClassAlreadyExists",
@@ -132,11 +136,7 @@ export class ClassController {
       const student = await this.studentService.findStudent({ id: studentId });
 
       if (!student) {
-        return res.status(404).json({
-          error: ErrorExceptionType.StudentNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new StudentNotFoundException();
       }
 
       const cls = await this.classService.findClass({ id: classId });
@@ -145,19 +145,11 @@ export class ClassController {
         await this.classService.findClassEnrollment(dto);
 
       if (duplicatedClassEnrollment) {
-        return res.status(400).json({
-          error: ErrorExceptionType.StudentAlreadyEnrolled,
-          data: undefined,
-          success: false,
-        });
+        throw new StudentAlreadyEnrolledException();
       }
 
       if (!cls) {
-        return res.status(404).json({
-          error: ErrorExceptionType.ClassNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new ClassNotFoundException(classId);
       }
 
       const classEnrollment = await this.classService.createClassEnrollment(
@@ -170,26 +162,22 @@ export class ClassController {
         success: true,
       });
     } catch (error) {
-      res.status(500).json({
-        error: ErrorExceptionType.ServerError,
-        data: undefined,
-        success: false,
-      });
+      next(error);
     }
   };
 
-  private getClassAssignments = async (req: Request, res: Response) => {
+  private getClassAssignments = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
     try {
       const dto = FindClassAssignmentsDTO.fromRequest(req.params);
 
       const cls = await this.classService.findClass({ id: dto.classId });
 
       if (!cls) {
-        return res.status(404).json({
-          error: ErrorExceptionType.ClassNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new ClassNotFoundException(dto.classId);
       }
 
       const assignments = await this.assignmentService.getAssignments(dto);
@@ -200,11 +188,7 @@ export class ClassController {
         success: true,
       });
     } catch (error) {
-      res.status(500).json({
-        error: ErrorExceptionType.ServerError,
-        data: undefined,
-        success: false,
-      });
+      next(error);
     }
   };
 }

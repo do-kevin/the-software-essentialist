@@ -16,8 +16,12 @@ import {
   SetAssignmentStatusDTO,
   SetStudentAssignmentDTO,
 } from "./assignmentDTOS";
-import { ErrorExceptionType } from "../../shared/constants";
 import { StudentService } from "../students/studentService";
+import {
+  AssignmentNotFoundException,
+  StudentAssignmentNotFoundException,
+  StudentNotFoundException,
+} from "../../shared/exceptions";
 
 export class AssignmentController {
   private router: Router;
@@ -81,11 +85,7 @@ export class AssignmentController {
       const data = await this.assignmentService.getAssignment(dto);
 
       if (!data) {
-        return res.status(404).json({
-          error: ErrorExceptionType.AssignmentNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new AssignmentNotFoundException();
       }
 
       res.status(200).json({
@@ -158,11 +158,7 @@ export class AssignmentController {
       });
 
       if (!student) {
-        return res.status(404).json({
-          error: ErrorExceptionType.StudentNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new StudentNotFoundException();
       }
 
       const assignment = await this.assignmentService.getAssignment({
@@ -170,11 +166,7 @@ export class AssignmentController {
       });
 
       if (!assignment) {
-        return res.status(404).json({
-          error: ErrorExceptionType.AssignmentNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new AssignmentNotFoundException();
       }
 
       const studentAssignment =
@@ -203,11 +195,7 @@ export class AssignmentController {
       );
 
       if (!studentAssignment) {
-        return res.status(404).json({
-          error: ErrorExceptionType.AssignmentNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new AssignmentNotFoundException();
       }
 
       const { id, status } = dto;
@@ -241,11 +229,7 @@ export class AssignmentController {
       );
 
       if (!studentAssignment) {
-        return res.status(404).json({
-          error: ErrorExceptionType.AssignmentNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new StudentAssignmentNotFoundException();
       }
 
       studentAssignment = await this.assignmentService.gradeStudentAssignment(

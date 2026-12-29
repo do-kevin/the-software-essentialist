@@ -13,7 +13,7 @@ import {
   GetStudentAssignmentsDTO,
   GetStudentGradesDTO,
 } from "./studentDTOS";
-import { ErrorExceptionType } from "../../shared/constants";
+import { StudentNotFoundException } from "../../shared/exceptions";
 
 export class StudentController {
   private router: Router;
@@ -72,11 +72,7 @@ export class StudentController {
       const student = await this.studentService.findStudent(dto);
 
       if (!student) {
-        return res.status(404).json({
-          error: ErrorExceptionType.StudentNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new StudentNotFoundException();
       }
 
       res.status(200).json({
@@ -120,11 +116,7 @@ export class StudentController {
       const student = await this.studentService.findStudent(dto);
 
       if (!student) {
-        return res.status(404).json({
-          error: ErrorExceptionType.StudentNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new StudentNotFoundException();
       }
 
       const studentAssignments =
@@ -151,11 +143,7 @@ export class StudentController {
       const student = await this.studentService.findStudent(dto);
 
       if (!student) {
-        return res.status(404).json({
-          error: ErrorExceptionType.StudentNotFound,
-          data: undefined,
-          success: false,
-        });
+        throw new StudentNotFoundException();
       }
 
       const studentAssignments = await this.studentService.getStudentGrades(

@@ -1,5 +1,13 @@
 import type { Request, Response, NextFunction } from "express";
-import { InvalidRequestBodyException } from "./exceptions";
+import {
+  AssignmentNotFoundException,
+  ClassNotFoundException,
+  InvalidRequestBodyException,
+  StudentAlreadyEnrolledException,
+  StudentAssignmentNotFoundException,
+  StudentNotFoundException,
+} from "./exceptions";
+import { ErrorExceptionType } from "./constants";
 
 export type ErrorHandler = (
   error: Error,
@@ -17,7 +25,51 @@ export class ErrorExceptionHandler {
   ): Response {
     if (error instanceof InvalidRequestBodyException) {
       return res.status(400).json({
-        error: "ValidationError",
+        error: ErrorExceptionType.ValidationError,
+        data: undefined,
+        success: false,
+        message: error.message,
+      });
+    }
+
+    if (error instanceof StudentNotFoundException) {
+      return res.status(404).json({
+        error: ErrorExceptionType.StudentNotFound,
+        data: undefined,
+        success: false,
+        message: error.message,
+      });
+    }
+
+    if (error instanceof ClassNotFoundException) {
+      return res.status(404).json({
+        error: ErrorExceptionType.ClassNotFound,
+        data: undefined,
+        success: false,
+      });
+    }
+
+    if (error instanceof StudentAlreadyEnrolledException) {
+      return res.status(400).json({
+        error: ErrorExceptionType.StudentAlreadyEnrolled,
+        data: undefined,
+        success: false,
+        message: error.message,
+      });
+    }
+
+    if (error instanceof AssignmentNotFoundException) {
+      return res.status(400).json({
+        error: ErrorExceptionType.AssignmentNotFound,
+        data: undefined,
+        success: false,
+        message: error.message,
+      });
+    }
+
+    if (error instanceof StudentAssignmentNotFoundException) {
+      return res.status(400).json({
+        error: ErrorExceptionType.StudentAssignmentNotFound,
         data: undefined,
         success: false,
         message: error.message,
@@ -25,7 +77,7 @@ export class ErrorExceptionHandler {
     }
 
     return res.status(500).json({
-      error: "ServerError",
+      error: ErrorExceptionType.ServerError,
       data: undefined,
       success: false,
       message: error.message,
