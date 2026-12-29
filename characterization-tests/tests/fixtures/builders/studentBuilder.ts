@@ -4,6 +4,7 @@ import { faker } from "@faker-js/faker";
 
 export class StudentBuilder {
   private student: Partial<Student>;
+  private created?: Promise<Student>;
 
   constructor() {
     this.student = {
@@ -21,13 +22,15 @@ export class StudentBuilder {
     return this;
   };
 
-  build = async () => {
-    const student = await prisma.student.create({
-      data: {
-        name: this.student.name as string,
-      },
-    });
+  build = () => {
+    if (!this.created) {
+      this.created = prisma.student.create({
+        data: {
+          name: this.student.name as string,
+        },
+      });
+    }
 
-    return student;
+    return this.created;
   };
 }
