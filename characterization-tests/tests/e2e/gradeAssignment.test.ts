@@ -12,7 +12,6 @@ import {
   aStudent,
   aStudentAssigment,
 } from "../fixtures/builders";
-import { faker } from "@faker-js/faker";
 const feature = await loadFeature("tests/features/grade-assignment.feature");
 
 describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
