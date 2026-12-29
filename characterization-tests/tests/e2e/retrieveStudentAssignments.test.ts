@@ -3,7 +3,7 @@ import request from "supertest";
 import { expect } from "vitest";
 import { app } from "../../src/index";
 import { resetDatabase } from "../fixtures/reset";
-import { Student, StudentAssignment } from "@prisma/client";
+import { StudentAssignment } from "@prisma/client";
 import { ClassroomBuilder } from "../fixtures/builders/classroomBuilder";
 import {
   aClassroom,
@@ -12,7 +12,6 @@ import {
   aStudent,
   aStudentAssigment,
 } from "../fixtures/builders";
-import { faker } from "@faker-js/faker";
 import { StudentBuilder } from "../fixtures/builders/studentBuilder";
 
 const feature = await loadFeature(
