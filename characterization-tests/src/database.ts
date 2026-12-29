@@ -16,6 +16,7 @@ interface StudentPersistance {
   getAll(): any;
   get(id: string): any;
   getAssignments(id: string): any;
+  getGrades(id: string): any;
 }
 
 interface AssignmentPersistance {
@@ -112,6 +113,7 @@ export class Database {
       getAll: this.getStudents,
       get: this.getStudent,
       getAssignments: this.getStudentAssignments,
+      getGrades: this.getStudentGrades,
     };
   };
 
@@ -250,6 +252,23 @@ export class Database {
     });
 
     return studentAssignment;
+  };
+
+  private getStudentGrades = async (id: string) => {
+    const studentAssignments = await this.prisma.studentAssignment.findMany({
+      where: {
+        studentId: id,
+        status: "submitted",
+        grade: {
+          not: null,
+        },
+      },
+      include: {
+        assignment: true,
+      },
+    });
+
+    return studentAssignments;
   };
 
   private updateGrade = async (id: string, grade: string) => {

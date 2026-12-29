@@ -54,11 +54,15 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     });
 
     When(`I send a request to see them`, async () => {
-      response = {
-        body: {
-          data: studentAssignments,
-        },
-      };
+      // response = {
+      //   body: {
+      //     data: studentAssignments,
+      //   },
+      // };
+
+      const [me] = studentAssignments;
+
+      response = await request(app).get(`/students/${me.studentId}/grades`);
     });
 
     Then(`I should see a list of my assgnments with a grade on them.`, () => {
@@ -69,8 +73,6 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
           return assignment.studentId !== studentAssignment.studentId;
         })
       ).toBeFalsy();
-
-      console.log("response: ", response.body);
 
       for (const item of response.body.data) {
         expect(item).toHaveProperty("grade", "A");

@@ -11,6 +11,7 @@ import {
   CreateStudentDTO,
   FindStudentByIdDTO,
   GetStudentAssignmentsDTO,
+  GetStudentGradesDTO,
 } from "./studentDTOS";
 import { ErrorExceptionType } from "../../shared/constants";
 
@@ -31,10 +32,11 @@ export class StudentController {
   }
 
   private setupRoutes() {
-    this.router.get("/students", this.getStudents);
-    this.router.get("/students/:id", this.getStudent);
-    this.router.get("/students/:id/assignments", this.getAssignments);
-    this.router.post("/students", this.createStudent);
+    this.router.get("/", this.getStudents);
+    this.router.get("/:id", this.getStudent);
+    this.router.get("/:id/assignments", this.getAssignments);
+    this.router.get("/:id/grades", this.getGrades);
+    this.router.post("/", this.createStudent);
   }
 
   private setupErrorHandler() {
@@ -127,6 +129,38 @@ export class StudentController {
 
       const studentAssignments =
         await this.studentService.getStudentAssignments(dto);
+
+      res.status(200).json({
+        error: undefined,
+        data: parseForResponse(studentAssignments),
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  private getGrades = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const dto = GetStudentGradesDTO.fromRequest(req.params);
+
+      const student = await this.studentService.findStudent(dto);
+
+      if (!student) {
+        return res.status(404).json({
+          error: ErrorExceptionType.StudentNotFound,
+          data: undefined,
+          success: false,
+        });
+      }
+
+      const studentAssignments = await this.studentService.getStudentGrades(
+        dto
+      );
 
       res.status(200).json({
         error: undefined,

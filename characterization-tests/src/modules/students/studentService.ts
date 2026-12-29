@@ -3,6 +3,7 @@ import {
   CreateStudentDTO,
   FindStudentByIdDTO,
   GetStudentAssignmentsDTO,
+  GetStudentGradesDTO,
 } from "./studentDTOS";
 
 export class StudentService {
@@ -32,6 +33,14 @@ export class StudentService {
     const { id } = dto;
 
     const data = await this.db.students.getAssignments(id);
+
+    return data;
+  }
+
+  async getStudentGrades(dto: GetStudentGradesDTO) {
+    const { id } = dto;
+
+    const data = await this.db.students.getGrades(id);
 
     return data;
   }
