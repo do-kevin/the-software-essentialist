@@ -37,6 +37,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
         .from(anEnrolledStudent().from(classBuilder).and(student))
         .and(anAssignment().from(classBuilder))
         .isSubmitted()
+        .withGrade("A")
         .build();
 
       return studentAssignment;
@@ -53,23 +54,9 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     });
 
     When(`I send a request to see them`, async () => {
-      const [me] = studentAssignments;
       response = {
         body: {
-          data: [
-            {
-              studentId: me.studentId,
-              grade: "A",
-            },
-            {
-              studentId: me.studentId,
-              grade: "A",
-            },
-            {
-              studentId: me.studentId,
-              grade: "A",
-            },
-          ],
+          data: studentAssignments,
         },
       };
     });
@@ -82,6 +69,8 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
           return assignment.studentId !== studentAssignment.studentId;
         })
       ).toBeFalsy();
+
+      console.log("response: ", response.body);
 
       for (const item of response.body.data) {
         expect(item).toHaveProperty("grade", "A");

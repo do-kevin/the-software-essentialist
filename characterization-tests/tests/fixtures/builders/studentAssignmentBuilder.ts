@@ -27,6 +27,11 @@ export class StudentAssignmentBuilder {
     return this;
   };
 
+  withGrade(grade: string) {
+    this.studentAssignment.grade = grade;
+    return this;
+  }
+
   build = async () => {
     if (!this.enrolledStudentBuilder) {
       throw new Error("You must define the enrolledStudentBuilder");
@@ -44,6 +49,7 @@ export class StudentAssignmentBuilder {
         studentId: student.studentId,
         assignmentId: assignment.id,
         status: this.studentAssignment.status,
+        grade: this.studentAssignment.grade,
       },
     });
   };
