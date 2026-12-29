@@ -1,11 +1,10 @@
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
 import { resetDatabase } from "../fixtures/reset";
 import { expect } from "vitest";
-import { faker } from "@faker-js/faker";
 import { Student } from "@prisma/client";
 import { StudentBuilder } from "../fixtures/builders/studentBuilder";
 import request from "supertest";
-import { app } from "../../src";
+import { server } from "../../src/bootstrap";
 
 const feature = await loadFeature("tests/features/retrieve-students.feature");
 
@@ -30,7 +29,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
       });
 
       When(`I send a request to see them`, async () => {
-        response = await request(app).get("/students");
+        response = await request(server.app).get("/students");
       });
 
       Then(`I will see a list of existing students.`, () => {
@@ -51,7 +50,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     });
 
     When(`I send a request to view a specific student`, async () => {
-      response = await request(app).get(`/students/${fakeStudent.id}`);
+      response = await request(server.app).get(`/students/${fakeStudent.id}`);
     });
 
     Then(`I will see that student's information.`, async () => {

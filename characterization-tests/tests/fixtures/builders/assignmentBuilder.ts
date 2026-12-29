@@ -1,5 +1,5 @@
 import { Assignment } from "@prisma/client";
-import { prisma } from "../../../src/database";
+import { prisma } from "../../../src/prisma";
 import { ClassroomBuilder } from "./classroomBuilder";
 import { faker } from "@faker-js/faker";
 

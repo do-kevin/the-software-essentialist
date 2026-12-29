@@ -1,7 +1,7 @@
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
 import request from "supertest";
 import { expect } from "vitest";
-import { app } from "../../src/index";
+import { server } from "../../src/bootstrap";
 import { resetDatabase } from "../fixtures/reset";
 import { StudentAssignment } from "@prisma/client";
 import { ClassroomBuilder } from "../fixtures/builders/classroomBuilder";
@@ -41,7 +41,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
         grade: "B",
       };
 
-      response = await request(app)
+      response = await request(server.app)
         .patch("/assignments/grade")
         .send(requestBody);
     });

@@ -3,7 +3,7 @@ import { resetDatabase } from "../fixtures/reset";
 import { ClassroomBuilder } from "../fixtures/builders/classroomBuilder";
 import { Class } from "@prisma/client";
 import request from "supertest";
-import { app } from "../../src";
+import { server } from "../../src/bootstrap";
 import { expect } from "vitest";
 import { faker } from "@faker-js/faker";
 
@@ -28,7 +28,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
         ]);
       });
       When(`I send a request to see them`, async () => {
-        response = await request(app).get("/classes");
+        response = await request(server.app).get("/classes");
       });
       Then(`I will see a list of class rooms.`, () => {
         expect(response.body.data.length).greaterThanOrEqual(3);
@@ -63,7 +63,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     });
 
     When(`I send a request to view a specific class room`, async () => {
-      response = await request(app).get(`/classes/${classroom.id}`);
+      response = await request(server.app).get(`/classes/${classroom.id}`);
     });
 
     Then(`I will see that class room's information.`, () => {

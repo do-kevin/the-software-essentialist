@@ -1,7 +1,7 @@
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
-import { beforeEach, expect } from "vitest";
+import { expect } from "vitest";
 import request from "supertest";
-import { app } from "../../src";
+import { server } from "../../src/bootstrap";
 import { faker } from "@faker-js/faker";
 import { resetDatabase } from "../fixtures/reset";
 
@@ -25,7 +25,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
     });
 
     When(`I send a request to create the student`, async () => {
-      response = await request(app).post("/students").send(requestBody);
+      response = await request(server.app).post("/students").send(requestBody);
     });
 
     Then(`the student record is created successfully.`, () => {

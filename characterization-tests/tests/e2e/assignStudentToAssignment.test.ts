@@ -2,7 +2,7 @@ import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
 import { resetDatabase } from "../fixtures/reset";
 import request from "supertest";
 import { expect } from "vitest";
-import { app } from "../../src/index";
+import { server } from "../../src/bootstrap";
 import { StudentAssignment } from "@prisma/client";
 import { EnrolledStudentBuilder } from "../fixtures/builders/enrolledStudentBuilder";
 import { ClassroomBuilder } from "../fixtures/builders/classroomBuilder";
@@ -48,7 +48,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
       });
 
       When(`I send a request to assign the student to it`, async () => {
-        response = await request(app)
+        response = await request(server.app)
           .post(`/assignments/${requestBody.assignmentId}/student`)
           .send({
             studentId: requestBody.studentId,

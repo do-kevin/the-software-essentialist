@@ -1,9 +1,9 @@
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
 import { resetDatabase } from "../fixtures/reset";
 import { ClassroomBuilder } from "../fixtures/builders/classroomBuilder";
-import { Assignment, Class, Prisma } from "@prisma/client";
+import { Class, Prisma } from "@prisma/client";
 import request from "supertest";
-import { app } from "../../src";
+import { server } from "../../src/bootstrap";
 import { expect } from "vitest";
 import { faker } from "@faker-js/faker";
 import { AssignmentBuilder } from "../fixtures/builders/assignmentBuilder";
@@ -43,7 +43,7 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
       });
 
       When(`I send a request to see the assignments`, async () => {
-        response = await request(app).get(
+        response = await request(server.app).get(
           `/classes/${classroom.id}/assignments`
         );
       });

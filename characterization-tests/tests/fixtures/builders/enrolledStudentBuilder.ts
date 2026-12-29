@@ -1,6 +1,4 @@
-import { Student } from "@prisma/client";
-import { prisma } from "../../../src/database";
-import { faker } from "@faker-js/faker";
+import { prisma } from "../../../src/prisma";
 import { ClassroomBuilder } from "./classroomBuilder";
 import { StudentBuilder } from "./studentBuilder";
 

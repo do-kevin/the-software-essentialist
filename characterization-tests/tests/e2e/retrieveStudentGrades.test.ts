@@ -1,7 +1,7 @@
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
 import request from "supertest";
 import { expect } from "vitest";
-import { app } from "../../src/index";
+import { server } from "../../src/bootstrap";
 import { resetDatabase } from "../fixtures/reset";
 import { StudentAssignment } from "@prisma/client";
 import { ClassroomBuilder } from "../fixtures/builders/classroomBuilder";
@@ -54,15 +54,11 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     });
 
     When(`I send a request to see them`, async () => {
-      // response = {
-      //   body: {
-      //     data: studentAssignments,
-      //   },
-      // };
-
       const [me] = studentAssignments;
 
-      response = await request(app).get(`/students/${me.studentId}/grades`);
+      response = await request(server.app).get(
+        `/students/${me.studentId}/grades`
+      );
     });
 
     Then(`I should see a list of my assgnments with a grade on them.`, () => {

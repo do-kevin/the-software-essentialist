@@ -1,5 +1,5 @@
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
-import { app } from "../../src";
+import { server } from "../../src/bootstrap";
 import request from "supertest";
 import { resetDatabase } from "../fixtures/reset";
 import { expect } from "vitest";
@@ -31,7 +31,9 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     );
 
     When(`I send a request to create the assignment`, async () => {
-      response = await request(app).post("/assignments").send(requestBody);
+      response = await request(server.app)
+        .post("/assignments")
+        .send(requestBody);
     });
 
     Then(`the assignment should be created successfully.`, () => {
@@ -56,7 +58,9 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     });
 
     When(`I send a request to create an assignment`, async () => {
-      response = await request(app).post("/assignments").send(requestBody);
+      response = await request(server.app)
+        .post("/assignments")
+        .send(requestBody);
     });
 
     Then(`the assignment should not be created.`, () => {

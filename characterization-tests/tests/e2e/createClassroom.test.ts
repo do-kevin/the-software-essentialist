@@ -1,7 +1,7 @@
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
 import request from "supertest";
 import { expect } from "vitest";
-import { app } from "../../src/index";
+import { server } from "../../src/bootstrap";
 import { faker } from "@faker-js/faker";
 import { resetDatabase } from "../fixtures/reset";
 import { Class } from "@prisma/client";
@@ -26,7 +26,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
       };
     });
     When(`I send a request to create a class room`, async () => {
-      response = await request(app).post("/classes").send(requestBody);
+      response = await request(server.app).post("/classes").send(requestBody);
     });
 
     Then(`the class room should be created successfully.`, () => {
@@ -46,7 +46,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
     });
 
     When(`I send a request to create a class room`, async () => {
-      response = await request(app).post("/classes").send(requestBody);
+      response = await request(server.app).post("/classes").send(requestBody);
     });
 
     Then(`the class room not should be created.`, () => {
@@ -68,7 +68,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
     });
 
     When(`I send a request to create a class room`, async () => {
-      response = await request(app).post("/classes").send(requestBody);
+      response = await request(server.app).post("/classes").send(requestBody);
     });
 
     Then(`the class room should not be created.`, () => {

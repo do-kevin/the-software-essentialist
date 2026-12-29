@@ -1,5 +1,5 @@
 import { StudentAssignment } from "@prisma/client";
-import { prisma } from "../../../src/database";
+import { prisma } from "../../../src/prisma";
 import { EnrolledStudentBuilder } from "./enrolledStudentBuilder";
 import { AssignmentBuilder } from "./assignmentBuilder";
 

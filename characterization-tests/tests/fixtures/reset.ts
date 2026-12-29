@@ -1,4 +1,4 @@
-import { prisma } from "../../src/database";
+import { prisma } from "../../src/prisma";
 
 async function resetDatabase() {
   const deleteAllStudentAssignments = prisma.studentAssignment.deleteMany();

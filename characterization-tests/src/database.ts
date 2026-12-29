@@ -1,6 +1,4 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import type { PrismaClient } from "@prisma/client";
 
 interface ClassPersistance {
   save(name: string): any;
@@ -284,7 +282,5 @@ export class Database {
     return studentAssignment;
   };
 }
-
-export { prisma };
 
 export default Database;

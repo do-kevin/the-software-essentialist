@@ -3,7 +3,7 @@ import { resetDatabase } from "../fixtures/reset";
 import { ClassroomBuilder } from "../fixtures/builders/classroomBuilder";
 import { Assignment, Class } from "@prisma/client";
 import request from "supertest";
-import { app } from "../../src";
+import { server } from "../../src/bootstrap";
 import { expect } from "vitest";
 import { faker } from "@faker-js/faker";
 import { AssignmentBuilder } from "../fixtures/builders/assignmentBuilder";
@@ -49,7 +49,9 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
       });
 
       When(`I send a request to see them`, async () => {
-        response = await request(app).get("/assignments").send(requestBody);
+        response = await request(server.app)
+          .get("/assignments")
+          .send(requestBody);
       });
 
       Then(`I will see a list of assignments.`, () => {
@@ -82,7 +84,9 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     });
 
     When(`I send a request to view a specific assignment`, async () => {
-      response = await request(app).get(`/assignments/${targetAssignment.id}`);
+      response = await request(server.app).get(
+        `/assignments/${targetAssignment.id}`
+      );
     });
     Then(
       `I will see that assignment along with information about associated class and student tasks.`,
