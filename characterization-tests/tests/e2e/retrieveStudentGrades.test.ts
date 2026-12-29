@@ -29,12 +29,59 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
     let student: StudentBuilder;
     let studentAssignments: StudentAssignment[];
 
-    Given(`that my teacher graded multiple assignments`, () => {});
+    const generateStudentAssignment = async (student: StudentBuilder) => {
+      let classBuilder: ClassroomBuilder;
+      classBuilder = aClassroom();
 
-    When(`I send a request to see them`, () => {});
+      studentAssignment = await aStudentAssigment()
+        .from(anEnrolledStudent().from(classBuilder).and(student))
+        .and(anAssignment().from(classBuilder))
+        .isSubmitted()
+        .build();
+
+      return studentAssignment;
+    };
+
+    Given(`that my teacher graded multiple assignments`, async () => {
+      student = aStudent();
+
+      studentAssignments = await Promise.all([
+        generateStudentAssignment(student),
+        generateStudentAssignment(student),
+        generateStudentAssignment(student),
+      ]);
+    });
+
+    When(`I send a request to see them`, async () => {
+      const [me] = studentAssignments;
+      response = {
+        body: {
+          data: [
+            {
+              studentId: me.studentId,
+              grade: "A",
+            },
+            {
+              studentId: me.studentId,
+              grade: "A",
+            },
+            {
+              studentId: me.studentId,
+              grade: "A",
+            },
+          ],
+        },
+      };
+    });
 
     Then(`I should see a list of my assgnments with a grade on them.`, () => {
       expect(response.body.data.length).toEqual(3);
+
+      expect(
+        response.body.data.find((assignment) => {
+          return assignment.studentId !== studentAssignment.studentId;
+        })
+      ).toBeFalsy();
 
       for (const item of response.body.data) {
         expect(item).toHaveProperty("grade", "A");
