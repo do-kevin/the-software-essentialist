@@ -57,16 +57,15 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
 
       And(`assigned them to me`, () => {});
 
-      When(`I send a request to see them`, () => {
-        response = {
-          body: {
-            data: studentAssignments,
-          },
-        };
+      When(`I send a request to see them`, async () => {
+        const [me] = studentAssignments;
+
+        response = await request(app).get(
+          `/students/${me.studentId}/assignments`
+        );
       });
 
       Then(`I will see a list of my assignments.`, () => {
-        console.log("student: ", studentAssignments);
         expect(response.body.data.length).toBeGreaterThanOrEqual(3);
 
         expect(
